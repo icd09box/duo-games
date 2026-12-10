@@ -61,7 +61,7 @@ button.big { width: 100%; padding: 14px; font-size: 17px; margin-top: 12px; }
 .game-card small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 .game-card em { margin-top: auto; font-style: normal; font-size: 12px; color: var(--accent); }
 .game-card.picked { border-color: var(--accent); background: #2f2a1c; }
-.game-card.ext { border-style: dashed; }
+.to-rummi { width: 100%; margin-top: 8px; border-style: dashed; color: var(--muted); font-size: 14px; padding: 8px; }
 .other-site { margin-top: 18px; font-size: 13.5px; }
 .other-site a { color: var(--accent); }
 .rules { padding-left: 20px; margin: 6px 0; }
@@ -165,8 +165,10 @@ p.origin { font-size: 13px; margin: 8px 0; }
 
 /* 게임 카드: 아이콘 옆에 글 세 줄(이름·한 줄 설명·출처)로 작게. 폰은 두 줄, 넓은 화면은 네 줄 */
 .home-cols .game-list, .lobby-cols .game-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; }
-.home-cols .game-chip, .lobby-cols .game-card { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; align-items: start; min-height: 0; padding: 7px 8px; text-align: left; }
-.home-cols .game-chip .gi, .lobby-cols .game-card .gi { grid-row: 1 / span 3; font-size: 19px; width: 24px; line-height: 1.6; }
+.lobby-cols .game-card { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; align-items: start; min-height: 0; padding: 7px 8px; text-align: left; }
+.home-cols .game-chip { align-items: flex-start; gap: 7px; padding: 7px 8px; }
+.home-cols .game-chip .gi, .lobby-cols .game-card .gi { font-size: 19px; width: 24px; line-height: 1.6; }
+.lobby-cols .game-card .gi { grid-row: 1 / span 3; }
 .lobby-cols .game-card > :not(.gi) { grid-column: 2; min-width: 0; }
 .home-cols .game-chip > span:last-child { min-width: 0; }
 .home-cols .game-chip b, .lobby-cols .game-card b { font-size: 14.5px; line-height: 1.35; }
@@ -191,9 +193,12 @@ p.origin { font-size: 13px; margin: 8px 0; }
   .two-col > .col-main, .lobby-cols > .col-main { display: block; position: sticky; top: 56px; max-height: calc(100vh - 80px); overflow: auto; }
   .lobby-cols #pickedBox { position: static; max-height: none; overflow: visible; box-shadow: none; margin-bottom: 12px; }
   .lobby-cols #pickedBox .rules { font-size: 15px; }
-  .col-list h2 { margin-top: 8px; }
+  .col-list h2 { margin: 6px 0 4px; }
   .lobby-cols .players { margin-top: 10px; }
-  .group-title { margin-top: 6px; }
+  .group-title { margin: 6px 0 0; font-size: 13px; }
+  .home-cols .game-chip, .lobby-cols .game-card { padding-top: 5px; padding-bottom: 5px; }
+  .home-cols .game-chip small, .lobby-cols .game-card small, .home-cols .game-chip .origin, .lobby-cols .game-card .origin { line-height: 1.3; }
+  .lobby-cols .col-list > h2 { display: none; }   /* 넓은 화면 대기방은 묶음 제목만으로 충분 */
   .home-cols .game-list, .lobby-cols .game-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .play-body.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
   .play-body.wide .play-side { position: sticky; top: 56px; max-height: calc(100vh - 130px); overflow: auto; }

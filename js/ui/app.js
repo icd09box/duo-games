@@ -121,8 +121,7 @@ function renderLobby(m) {
   const n = names(m), hasOpp = m.players.length > 1;
   $('inviteBox').classList.toggle('hidden', mode !== 'host' || hasOpp);
   $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}">${hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…'}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">이 방 전적 ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
-  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}" title="${esc(g.tagline + ' — 출처: ' + originTitle(g.id))}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><i class="origin">${esc(originShort(g.id))}</i><em>${esc(g.kind)}</em></button>`).join('')).join('')
-    + `<h3 class="group-title">다른 사이트</h3><button class="game-card ext" data-goto="rummikub"><span class="gi">🟥</span><b>루미큐브</b><small>누르면 둘이 같이 루미큐브 방으로 넘어가요</small><em>코드 입력 없이</em></button>`;
+  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}" title="${esc(g.tagline + ' — 출처: ' + originTitle(g.id))}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><i class="origin">${esc(originShort(g.id))}</i><em>${esc(g.kind)}</em></button>`).join('')).join('');
   const g = m.gameId && GAMES[m.gameId];
   $('pickedBox').classList.toggle('hidden', !g);
   if (g) {
@@ -135,10 +134,8 @@ function renderLobby(m) {
     $('startBtn').textContent = hasOpp ? '시작' : '상대가 들어오면 시작할 수 있어요';
   }
 }
-$('gameGrid').addEventListener('click', e => {
-  const g = e.target.closest('[data-goto]'); if (g) return goSite(g.dataset.goto);
-  const b = e.target.closest('[data-pick]'); if (b) send({ type: 'select', id: b.dataset.pick });
-});
+$('gameGrid').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) send({ type: 'select', id: b.dataset.pick }); });
+$('toRummiBtn').addEventListener('click', () => goSite('rummikub'));
 $('startBtn').addEventListener('click', () => send({ type: 'start' }));
 
 function renderGame(m, prev) {
