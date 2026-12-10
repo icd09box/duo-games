@@ -32,6 +32,8 @@
 <main>
   <!-- 처음 화면 -->
   <section id="home" class="screen">
+   <div class="two-col home-cols">
+    <div class="col-main">
     <h1>둘이 한 판</h1>
     <p class="muted">두 사람이 폰이나 컴퓨터로 같이 하는 머리싸움 게임 모음. 한 명이 방을 만들고, 다른 한 명이 코드로 들어오면 돼요.</p>
     <div id="resumeBox" class="panel hidden">
@@ -44,38 +46,56 @@
       <div class="or">또는</div>
       <div class="join-row"><input id="code" maxlength="6" placeholder="방 코드" autocapitalize="characters" autocomplete="off"><button id="joinBtn">들어가기</button></div>
     </div>
-    <h2>게임 <small class="muted">누르면 규칙</small></h2>
-    <div id="homeGames" class="game-list"></div>
     <p class="muted other-site">루미큐브도 있어요. 대기방에서 <b>루미큐브</b> 칸을 누르면 둘이 같이 넘어가요. <a href="../rummikub/">루미큐브 바로 열기</a></p>
+    </div>
+    <div class="col-list">
+    <h2>게임 <small class="muted">누르면 규칙과 출처</small></h2>
+    <div id="homeGames" class="game-list"></div>
+    </div>
+   </div>
   </section>
 
   <!-- 대기방 -->
   <section id="lobby" class="screen hidden">
+   <div class="two-col lobby-cols">
+    <div class="col-main">
     <div class="room-head"><span>방 코드</span><b id="roomCode" class="code"></b><button id="leaveBtn" class="ghost">나가기</button></div>
     <div id="inviteBox" class="panel invite hidden">
       <div id="qr" class="qr"></div>
       <div><p>상대에게 코드를 알려 주거나 링크를 보내세요.</p><div class="actions"><button id="shareBtn" class="primary">링크 보내기</button><button id="copyBtn">링크 복사</button></div></div>
     </div>
     <div id="players" class="players"></div>
-    <h2>게임 고르기 <small class="muted">둘 중 누구나 고를 수 있어요</small></h2>
-    <div id="gameGrid" class="game-grid"></div>
     <div id="pickedBox" class="panel picked hidden">
       <h3 id="pickedTitle"></h3>
-      <ol id="pickedRules" class="rules"></ol>
+      <details id="pickedMore" class="picked-more"><summary>규칙·출처</summary>
+        <p id="pickedOrigin" class="origin"></p>
+        <ol id="pickedRules" class="rules"></ol>
+      </details>
       <button id="startBtn" class="primary big">시작</button>
     </div>
+    </div>
+    <div class="col-list">
+    <h2>게임 고르기 <small class="muted">둘 중 누구나 고를 수 있어요</small></h2>
+    <div id="gameGrid" class="game-grid"></div>
+    </div>
+   </div>
   </section>
 
   <!-- 게임 -->
   <section id="play" class="screen hidden">
     <div class="game-head"><b id="gTitle"></b><span id="gRoom" class="muted"></span><button id="rulesBtn" class="ghost">규칙</button><button id="exitBtn" class="ghost">나가기</button></div>
-    <div id="gameRoot" class="game-root"></div>
-    <div id="overBox" class="panel over hidden">
-      <div id="overText" class="over-text"></div>
-      <div id="overScore" class="muted"></div>
-      <div class="actions"><button id="againBtn" class="primary">한 판 더</button><button id="otherBtn">다른 게임</button></div>
+    <div id="playBody" class="play-body">
+      <div id="gameRoot" class="game-root"></div>
+      <aside class="play-side">
+        <div id="overBox" class="panel over hidden">
+          <div id="overText" class="over-text"></div>
+          <div id="overScore" class="muted"></div>
+          <div class="actions"><button id="againBtn" class="primary">한 판 더</button><button id="otherBtn">다른 게임</button></div>
+        </div>
+        <div id="sideRoot" class="side-root"></div>
+        <button id="resignBtn" class="ghost resign">기권</button>
+      </aside>
     </div>
-    <button id="resignBtn" class="ghost resign">기권</button>
   </section>
 </main>
 

@@ -4,6 +4,8 @@ import { RENDER } from './games.js';
 import { esc } from './kit.js';
 import { HostSession, ClientSession, loadHostSave, clearHostSave, makeCode } from '../net.js';
 import { goTo, takeHandoff } from '../handoff.js';
+import { ORIGINS, originShort, originLong, originTitle } from '../games/origins.js';
+import { splitColumns, WIDE_QUERY } from './layout.js';
 import { NAME_MAX } from '../room.js';
 
 const $ = id => document.getElementById(id);
@@ -16,7 +18,7 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.rem
 function modal(title, html) { $('modalTitle').textContent = title; $('modalBody').innerHTML = html; $('modal').classList.remove('hidden'); }
 $('modalClose').addEventListener('click', () => $('modal').classList.add('hidden'));
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); });
-const rulesHtml = g => `<ol class="rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`;
+const rulesHtml = g => `<ol class="rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>${ORIGINS[g.id] ? `<p class="origin">${esc(originLong(g.id))}</p>` : ''}`;
 function setNet(state) { $('net').textContent = state === 'ok' ? '● 연결됨' : state === 'reconnecting' ? '● 다시 연결 중' : state === 'connecting' ? '● 연결 중' : ''; $('net').className = 'net ' + (state || ''); }
 const send = a => session && session.dispatch(a);
 
@@ -25,7 +27,7 @@ const savedName = localStorage.getItem('duo-name') || '';
 $('name').value = savedName;
 const params = new URLSearchParams(location.search);
 if (params.get('room')) $('code').value = params.get('room').toUpperCase();
-$('homeGames').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-chip" data-rules="${g.id}"><span class="gi">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small></span></button>`).join('')).join('');
+$('homeGames').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-chip" data-rules="${g.id}" title="${esc(g.tagline + ' — 출처: ' + originTitle(g.id))}"><span class="gi">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><i class="origin">${esc(originShort(g.id))}</i></span></button>`).join('')).join('');
 document.addEventListener('click', e => { const b = e.target.closest('[data-rules]'); if (b) { const g = GAMES[b.dataset.rules]; modal(`${g.icon} ${g.title}`, rulesHtml(g)); } });
 
 function myName() {
@@ -113,18 +115,22 @@ function onRoom(m) {
 }
 const names = m => ({ me: m.players[m.seat]?.name || '나', opp: m.players[1 - m.seat]?.name || '상대', oppOn: !!m.players[1 - m.seat]?.connected });
 
+let pickedShown = null;
 function renderLobby(m) {
   show('lobby');
   const n = names(m), hasOpp = m.players.length > 1;
   $('inviteBox').classList.toggle('hidden', mode !== 'host' || hasOpp);
   $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}">${hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…'}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">이 방 전적 ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
-  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><em>${esc(g.kind)}</em></button>`).join('')).join('')
+  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}" title="${esc(g.tagline + ' — 출처: ' + originTitle(g.id))}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><i class="origin">${esc(originShort(g.id))}</i><em>${esc(g.kind)}</em></button>`).join('')).join('')
     + `<h3 class="group-title">다른 사이트</h3><button class="game-card ext" data-goto="rummikub"><span class="gi">🟥</span><b>루미큐브</b><small>누르면 둘이 같이 루미큐브 방으로 넘어가요</small><em>코드 입력 없이</em></button>`;
   const g = m.gameId && GAMES[m.gameId];
   $('pickedBox').classList.toggle('hidden', !g);
   if (g) {
     $('pickedTitle').textContent = `${g.icon} ${g.title}`;
     $('pickedRules').innerHTML = g.rules.map(r => `<li>${esc(r)}</li>`).join('');
+    $('pickedOrigin').textContent = originLong(g.id);
+    // 넓은 화면은 규칙을 펼쳐 두고, 폰은 접어서 시작 버튼이 바로 보이게(게임을 바꿀 때만 다시 정함)
+    if (pickedShown !== g.id) { pickedShown = g.id; $('pickedMore').open = wide.matches; }
     $('startBtn').disabled = !hasOpp;
     $('startBtn').textContent = hasOpp ? '시작' : '상대가 들어오면 시작할 수 있어요';
   }
@@ -141,6 +147,11 @@ function renderGame(m, prev) {
   $('gTitle').textContent = `${g.icon} ${g.title}`;
   $('gRoom').textContent = `이 방 ${m.score[m.seat]} : ${m.score[1 - m.seat]}${n.oppOn ? '' : ' · 상대 연결 끊김'}`;
   $('gameRoot').innerHTML = m.game ? RENDER[m.gameId](m.game, { me: m.seat, meName: n.me, oppName: n.opp, local }) : '';
+  $('sideRoot').innerHTML = '';
+  // 가로로 넓은 화면이면 판은 왼쪽, 상태·버튼·기록은 오른쪽(스크롤을 줄이려고)
+  $('playBody').classList.toggle('wide', wide.matches);
+  if (wide.matches) splitColumns(m.gameId, $('gameRoot'), $('sideRoot'));
+  fitStage();
   armAuto();
   const over = m.phase === 'over';
   $('overBox').classList.toggle('hidden', !over);
@@ -162,8 +173,22 @@ $('againBtn').addEventListener('click', () => send({ type: 'start' }));
 $('otherBtn').addEventListener('click', () => send({ type: 'lobby' }));
 $('resignBtn').addEventListener('click', () => { if (window.confirm('기권할까요? 이번 판은 상대가 이겨요.')) send({ type: 'resign' }); });
 
-// 게임 화면 버튼: data-send / data-local / data-send-local
-$('gameRoot').addEventListener('click', e => {
+const wide = window.matchMedia(WIDE_QUERY);
+wide.addEventListener('change', () => { if (room && room.phase !== 'lobby') renderGame(room, null); });
+// 넓은 화면에서 판이 화면 높이보다 크면 화면 안에 들어오게 줄인다(폰 가로, 작은 노트북 창)
+function fitStage() {
+  const root = $('gameRoot');
+  root.style.zoom = '';
+  if (!wide.matches || $('play').classList.contains('hidden')) return;
+  const top = root.getBoundingClientRect().top + window.scrollY;
+  const avail = window.innerHeight - top - 12, h = root.scrollHeight;
+  if (h > avail && avail > 100) root.style.zoom = String(Math.max(0.55, Math.floor((avail / h) * 100) / 100));
+}
+let fitTimer = null;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitStage, 120); });
+
+// 게임 화면 버튼: data-send / data-local / data-send-local (판과 옆 칸 모두)
+$('playBody').addEventListener('click', e => {
   const el = e.target.closest('[data-send],[data-local],[data-send-local]');
   if (!el || !room) return;
   if (el.dataset.local) { Object.assign(local, JSON.parse(el.dataset.local)); return renderGame(room, null); }
@@ -184,7 +209,7 @@ window.addEventListener('beforeunload', e => { if (room && room.phase === 'playi
 // 같은 키는 처음 보였을 때부터 한 번만 잰다. 시간이 됐을 때 그 요소가 화면에 없으면(단계가 이미 넘어감) 보내지 않는다. class="countdown"이면 남은 초를 적어 준다.
 const autoTimers = new Map();
 const autoKeyOf = el => localKey + '|' + (el.dataset.autoKey || el.dataset.autoSend);
-const autoEls = () => [...$('gameRoot').querySelectorAll('[data-auto-send]')];
+const autoEls = () => [...$('playBody').querySelectorAll('[data-auto-send]')];
 function armAuto() {
   for (const el of autoEls()) {
     const key = autoKeyOf(el);
@@ -213,3 +238,6 @@ if (handoff) {
   if (handoff.role === 'host') startHost(null, handoff.code);
   else { $('code').value = handoff.code; join({ tries: 8 }); }
 }
+
+// 개발용 미리보기: ?preview=<게임 id>&steps=<무작위로 둘 수>&seed=<수> — 연결 없이 혼자 두 자리를 다 두고 화면만 본다
+if (params.get('preview')) import('./preview.js').then(p => p.startPreview(params, { onRoom, setSession: s => { session = s; mode = 'host'; } }));
