@@ -7,6 +7,7 @@ import { goTo, takeHandoff } from '../handoff.js';
 import { ORIGINS, originLong, originTitle, originSeason, SHOWS, showKey, showShort } from '../games/origins.js';
 import { splitColumns, WIDE_QUERY } from './layout.js';
 import { NAME_MAX } from '../room.js';
+import { LocalSession, LEVELS } from '../bot.js';
 
 const $ = id => document.getElementById(id);
 let session = null, mode = null, room = null, local = {}, localKey = '';
@@ -74,6 +75,19 @@ function startHost(restore = null, code = null) {
   $('roomCode').textContent = session.code;
 }
 $('hostBtn').addEventListener('click', () => startHost());
+// 컴퓨터랑 하기: 연결 없이 이 브라우저 안에서 방을 열고 상대 자리에 컴퓨터(쉬움·보통)
+const cpuLevel = () => (LEVELS[localStorage.getItem('duo-cpu')] ? localStorage.getItem('duo-cpu') : 'normal');
+function startCpu() {
+  const name = myName() || '나';
+  mode = 'cpu'; local = {}; setNet('');
+  session = new LocalSession({ name, level: cpuLevel(), onRoom: m => onRoom(m), onError: e => toast(e) });
+}
+$('cpuBtn').addEventListener('click', startCpu);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-level]');
+  if (!b || mode !== 'cpu' || !session) return;
+  localStorage.setItem('duo-cpu', b.dataset.level); session.setLevel(b.dataset.level);
+});
 function join(opts = {}) {
   const code = $('code').value.trim().toUpperCase(), name = myName() || '손님';
   if (code.length < 4) return toast('방 코드를 넣어 주세요.');
@@ -121,7 +135,7 @@ function goHome() { if (!session) return show('home'); if (room && room.phase ==
 $('homeBtn').addEventListener('click', goHome);
 $('homeBtn2').addEventListener('click', goHome);
 $('exitBtn').addEventListener('click', () => { if (room && room.phase === 'playing' && !confirmLeave()) return; leave(); });
-function confirmLeave() { return window.confirm('게임 중이에요. 나가면 상대가 기다려야 해요. 나갈까요?'); }
+function confirmLeave() { return mode === 'cpu' || window.confirm('게임 중이에요. 나가면 상대가 기다려야 해요. 나갈까요?'); }   // 컴퓨터랑 할 땐 기다리는 사람이 없으니 바로
 
 // ---------- 초대(링크·QR) ----------
 const inviteUrl = code => `${location.origin}${location.pathname}?room=${code}`;
@@ -151,7 +165,14 @@ function renderLobby(m) {
   show('lobby');
   const n = names(m), hasOpp = m.players.length > 1;
   $('inviteBox').classList.toggle('hidden', mode !== 'host' || hasOpp);
-  $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}">${hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…'}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">이 방 전적 ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
+  const cpu = mode === 'cpu';
+  $('roomLabel').textContent = cpu ? '컴퓨터랑 하기' : '방 코드';
+  if (cpu) $('roomCode').textContent = '';
+  $('toRummiBtn').classList.toggle('hidden', cpu);
+  const lv = cpu ? (session ? session.level : cpuLevel()) : null;
+  const oppHtml = cpu ? `🤖 컴퓨터 <span class="cpu-level">${Object.entries(LEVELS).map(([k, t]) => `<button data-level="${k}" class="${lv === k ? 'on' : ''}" aria-pressed="${lv === k}">${t}</button>`).join('')}</span>`
+    : hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…';
+  $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}${cpu ? ' cpu' : ''}">${oppHtml}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">${cpu ? '컴퓨터와 전적' : '이 방 전적'} ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
   $('gameGrid').innerHTML = BY_SHOW.map(sh => groupHead(sh) + sh.games.map(g => `<button class="game-card show-${sh.key} ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}" title="${cardTitle(g)}">${gameIcon(g)}<b>${esc(g.title)}</b><small>${esc(g.tagline)}</small>${originLine(g)}</button>`).join('')).join('');
   const g = m.gameId && GAMES[m.gameId];
   $('pickedBox').classList.toggle('hidden', !g);

@@ -70,7 +70,7 @@
       <img class="hero-logo" src="img/logo-256.png" alt="" width="88" height="88">
       <div><h1 class="wordmark" aria-label="1v1">1<i class="wm-v">v</i>1</h1><p class="hero-sub">둘이 하는 두뇌 게임</p></div>
     </div>
-    <p class="muted">두 사람이 폰이나 컴퓨터로 같이 하는 1:1 두뇌 게임 모음이에요. 한 명이 방을 만들고, 다른 한 명이 코드로 들어오면 돼요.</p>
+    <p class="muted">두 사람이 폰이나 컴퓨터로 같이 하는 1:1 두뇌 게임 모음이에요. 한 명이 방을 만들고, 다른 한 명이 코드로 들어오면 돼요. 혼자면 컴퓨터랑 해도 돼요.</p>
     <div id="resumeBox" class="panel hidden">
       <b>하던 방이 있어요</b> <span id="resumeInfo" class="muted"></span>
       <div class="actions"><button id="resumeBtn" class="primary">이어서 하기</button><button id="resumeDrop">지우기</button></div>
@@ -80,6 +80,7 @@
       <button id="hostBtn" class="primary big">방 만들기</button>
       <div class="or">또는</div>
       <div class="join-row"><input id="code" maxlength="6" placeholder="방 코드" autocapitalize="characters" autocomplete="off" aria-label="방 코드"><button id="joinBtn" class="join-btn" aria-label="들어가기" title="들어가기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <button id="cpuBtn" class="cpu-btn"><span>🤖 컴퓨터랑 하기</span><small>혼자 연습 · 연결 없이 바로</small></button>
     </div>
     <p class="muted other-site">루미큐브도 있어요. 대기방에서 <b>루미큐브로 같이 가기</b>를 누르면 둘이 같이 넘어가요. <a href="../rummikub/">루미큐브 바로 열기</a></p>
     </div>
@@ -94,7 +95,7 @@
   <section id="lobby" class="screen hidden">
    <div class="two-col lobby-cols">
     <div class="col-main">
-    <div class="room-head"><span>방 코드</span><b id="roomCode" class="code"></b><button id="leaveBtn" class="ghost">나가기</button></div>
+    <div class="room-head"><span id="roomLabel">방 코드</span><b id="roomCode" class="code"></b><button id="leaveBtn" class="ghost">나가기</button></div>
     <div id="inviteBox" class="panel invite hidden">
       <div id="qr" class="qr"></div>
       <div><p>상대에게 코드를 알려 주거나 링크를 보내세요.</p><div class="actions"><button id="shareBtn" class="primary">링크 보내기</button><button id="copyBtn">링크 복사</button></div></div>
