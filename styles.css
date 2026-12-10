@@ -61,6 +61,9 @@ button.big { width: 100%; padding: 14px; font-size: 17px; margin-top: 12px; }
 .game-card small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 .game-card em { margin-top: auto; font-style: normal; font-size: 12px; color: var(--accent); }
 .game-card.picked { border-color: var(--accent); background: #2f2a1c; }
+.game-card.ext { border-style: dashed; }
+.other-site { margin-top: 18px; font-size: 13.5px; }
+.other-site a { color: var(--accent); }
 .rules { padding-left: 20px; margin: 6px 0; }
 .rules li { margin: 6px 0; }
 

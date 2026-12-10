@@ -2,7 +2,8 @@
 import { GROUPS, GAMES } from '../games/index.js';
 import { RENDER } from './games.js';
 import { esc } from './kit.js';
-import { HostSession, ClientSession, loadHostSave, clearHostSave } from '../net.js';
+import { HostSession, ClientSession, loadHostSave, clearHostSave, makeCode } from '../net.js';
+import { goTo, takeHandoff } from '../handoff.js';
 import { NAME_MAX } from '../room.js';
 
 const $ = id => document.getElementById(id);
@@ -37,20 +38,21 @@ const handlers = {
   onError: e => toast(e),
   onStatus: setNet,
 };
-function startHost(restore = null) {
+function startHost(restore = null, code = null) {
   const name = restore ? restore.name : myName() || '방장';
   mode = 'host'; local = {};
-  session = new HostSession({ name, restore, ...handlers, onReady: code => { $('roomCode').textContent = code; drawInvite(code); } });
+  session = new HostSession({ name, code, restore, ...handlers, onGotoAsk: app => goSite(app), onReady: c => { $('roomCode').textContent = c; drawInvite(c); } });
   $('roomCode').textContent = session.code;
 }
 $('hostBtn').addEventListener('click', () => startHost());
-function join() {
+function join(opts = {}) {
   const code = $('code').value.trim().toUpperCase(), name = myName() || '손님';
   if (code.length < 4) return toast('방 코드를 넣어 주세요.');
   mode = 'client'; local = {};
   const key = 'duo-join-' + code;
   session = new ClientSession({
-    code, name, token: sessionStorage.getItem(key) || undefined, ...handlers,
+    code, name, token: sessionStorage.getItem(key) || undefined, tries: opts.tries || 2, ...handlers,
+    onGoto: msg => goTo(msg.app, 'join', msg.code, name),
     onJoined: j => sessionStorage.setItem(key, j.token),
     onClosed: msg => { leave(false); toast(msg); },
     onVersion: () => toast('상대와 앱 버전이 달라요. 둘 다 새로고침해 주세요.'),
@@ -58,13 +60,25 @@ function join() {
   $('roomCode').textContent = code;
   show('lobby'); $('players').innerHTML = '<p class="muted">방에 들어가는 중…</p>';
 }
-$('joinBtn').addEventListener('click', join);
+$('joinBtn').addEventListener('click', () => join());
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 
 const save = loadHostSave();
 if (save) { $('resumeBox').classList.remove('hidden'); $('resumeInfo').textContent = `방 ${save.code}${save.room.gameId ? ` · ${GAMES[save.room.gameId].title}` : ''}`; }
 $('resumeBtn').addEventListener('click', () => { const s = loadHostSave(); $('resumeBox').classList.add('hidden'); if (s) startHost(s); });
 $('resumeDrop').addEventListener('click', () => { clearHostSave(); $('resumeBox').classList.add('hidden'); });
+
+// ---------- 루미큐브로 같이 넘어가기 ----------
+// 방장이 새 방 코드를 정해 상대에게 알리고 둘 다 루미큐브로 간다(상대가 누르면 방장에게 부탁).
+let leaving = false;
+function goSite(app) {
+  if (!session || leaving || app !== 'rummikub') return;
+  if (mode === 'client') { session.askGoto(app); toast('방장 쪽에서 같이 넘어가요…'); return; }
+  leaving = true;
+  const code = makeCode(), name = (room && room.players[room.seat]?.name) || myName() || '방장';
+  session.handoff(app, code);
+  setTimeout(() => goTo(app, 'host', code, name), 300);   // 상대에게 알림이 먼저 가도록 잠깐 기다린다
+}
 
 function leave(destroy = true) {
   clearAuto();
@@ -104,7 +118,8 @@ function renderLobby(m) {
   const n = names(m), hasOpp = m.players.length > 1;
   $('inviteBox').classList.toggle('hidden', mode !== 'host' || hasOpp);
   $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}">${hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…'}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">이 방 전적 ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
-  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><em>${esc(g.kind)}</em></button>`).join('')).join('');
+  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><em>${esc(g.kind)}</em></button>`).join('')).join('')
+    + `<h3 class="group-title">다른 사이트</h3><button class="game-card ext" data-goto="rummikub"><span class="gi">🟥</span><b>루미큐브</b><small>누르면 둘이 같이 루미큐브 방으로 넘어가요</small><em>코드 입력 없이</em></button>`;
   const g = m.gameId && GAMES[m.gameId];
   $('pickedBox').classList.toggle('hidden', !g);
   if (g) {
@@ -114,7 +129,10 @@ function renderLobby(m) {
     $('startBtn').textContent = hasOpp ? '시작' : '상대가 들어오면 시작할 수 있어요';
   }
 }
-$('gameGrid').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) send({ type: 'select', id: b.dataset.pick }); });
+$('gameGrid').addEventListener('click', e => {
+  const g = e.target.closest('[data-goto]'); if (g) return goSite(g.dataset.goto);
+  const b = e.target.closest('[data-pick]'); if (b) send({ type: 'select', id: b.dataset.pick });
+});
 $('startBtn').addEventListener('click', () => send({ type: 'start' }));
 
 function renderGame(m, prev) {
@@ -186,3 +204,12 @@ function tickCountdowns() {
   }
 }
 setInterval(tickCountdowns, 250);
+
+// 루미큐브에서 같이 넘어온 경우: 바로 방을 열거나 들어간다(모든 준비가 끝난 맨 끝에서)
+const handoff = takeHandoff('duo');
+if (handoff) {
+  $('resumeBox').classList.add('hidden');
+  $('name').value = handoff.name || '';
+  if (handoff.role === 'host') startHost(null, handoff.code);
+  else { $('code').value = handoff.code; join({ tries: 8 }); }
+}

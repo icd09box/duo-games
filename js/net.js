@@ -32,9 +32,10 @@ export function clearHostSave(storage = globalThis.localStorage) { try { storage
 
 /** 방장: 자리 0. 연결은 토큰으로 자리에 묶는다 */
 export class HostSession {
-  constructor({ name, restore = null, onRoom, onError, onReady, onStatus, storage = globalThis.localStorage }) {
+  constructor({ name, code = null, restore = null, onRoom, onError, onReady, onStatus, onGotoAsk, storage = globalThis.localStorage }) {
     this.name = name; this.storage = storage;
-    this.code = restore ? restore.code : makeCode();
+    this.code = restore ? restore.code : (code || makeCode());
+    this.onGotoAsk = onGotoAsk || (() => {});
     this.restoring = !!restore;
     this.onRoom = onRoom; this.onError = onError || (() => {}); this.onStatus = onStatus || (() => {});
     this.conns = new Map();   // token -> DataConnection
@@ -83,6 +84,7 @@ export class HostSession {
         let r; try { r = this.room.act(seat, msg.a); } catch { r = { ok: false, error: '잘못된 요청' }; }
         if (!r.ok) conn.send({ t: 'error', msg: r.error });
       } else if (msg.t === 'ping' && token) conn.send({ t: 'pong' });
+      else if (msg.t === 'goto-ask' && token && this.seatOf(token) >= 0) this.onGotoAsk(String(msg.app || ''));
     });
     conn.on('close', () => {
       if (token && this.conns.get(token) === conn) { this.conns.delete(token); const seat = this.seatOf(token); if (seat >= 0) this.room.disconnect(seat); }
@@ -95,6 +97,11 @@ export class HostSession {
     if (c && c.open) { try { c.send(msg); } catch {} }
   }
   dispatch(a) { const r = this.room.act(0, a); if (!r.ok) this.onError(r.error); return r; }
+  /** 다른 사이트(루미큐브)로 같이 넘어가기: 참가자에게 새 방 코드를 알리고, 이 방은 저장본 없이 닫는다 */
+  handoff(app, code) {
+    for (const c of this.conns.values()) { try { c.open && c.send({ t: 'goto', app, code }); } catch {} }
+    this.destroyed = true; clearHostSave(this.storage);
+  }
   destroy() {
     this.destroyed = true; clearHostSave(this.storage);
     for (const c of this.conns.values()) { try { c.open && c.send({ t: 'closed' }); } catch {} }
@@ -105,7 +112,8 @@ export class HostSession {
 
 /** 참가자: 연결이 끊기면 같은 토큰으로 자동 재접속 */
 export class ClientSession {
-  constructor({ code, name, token, onRoom, onError, onJoined, onStatus, onVersion, onClosed }) {
+  constructor({ code, name, token, tries = 2, onRoom, onError, onJoined, onStatus, onVersion, onClosed, onGoto }) {
+    this.tries = tries; this.onGoto = onGoto || (() => {});
     this.code = code.toUpperCase().trim(); this.name = name; this.token = token || makeToken();
     this.onRoom = onRoom; this.onError = onError || (() => {}); this.onJoined = onJoined; this.onStatus = onStatus || (() => {});
     this.onVersion = onVersion; this.onClosed = onClosed || (() => {});
@@ -115,7 +123,7 @@ export class ClientSession {
     this.peer.on('disconnected', () => { if (!this.destroyed) setTimeout(() => !this.destroyed && this.peer.reconnect(), 1000); });
     this.peer.on('error', e => {
       if (e.type === 'peer-unavailable') {
-        if (!this.everJoined && this.attempt >= 2) return this.close('없는 방이거나 이미 닫힌 방이에요.');
+        if (!this.everJoined && this.attempt >= this.tries) return this.close('없는 방이거나 이미 닫힌 방이에요.');
         if (this.giveUpIfLost()) return;
         this.onStatus('reconnecting'); this.scheduleReconnect();
       } else this.onError(e.type || String(e));
@@ -145,6 +153,7 @@ export class ClientSession {
       else if (msg.t === 'denied') this.close(msg.msg);
       else if (msg.t === 'error') this.onError(msg.msg);
       else if (msg.t === 'version') this.onVersion && this.onVersion(msg);
+      else if (msg.t === 'goto') this.onGoto(msg);
     });
     conn.on('close', () => { if (this.conn === conn) this.scheduleReconnect(); });
     conn.on('error', () => { if (this.conn === conn) this.scheduleReconnect(); });
@@ -163,6 +172,8 @@ export class ClientSession {
     if (!this.isOpen()) { this.onError('연결이 끊겨 다시 연결하는 중이에요. 잠시 후 다시 눌러 주세요.'); this.reconnectNow(); return; }
     try { this.conn.send({ t: 'act', a }); } catch { this.onError('보내기에 실패했어요. 다시 눌러 주세요.'); this.scheduleReconnect(); }
   }
+  /** 다른 사이트로 같이 가자고 방장에게 부탁(방장 쪽에서 실제로 넘긴다) */
+  askGoto(app) { if (this.isOpen()) { try { this.conn.send({ t: 'goto-ask', app }); } catch {} } }
   destroy() {
     this.destroyed = true;
     clearInterval(this.pingTimer); clearTimeout(this.reconnectTimer); clearTimeout(this.joinTimer);

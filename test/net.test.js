@@ -98,3 +98,41 @@ test('게임 중 끊기면 같은 토큰으로 다시 붙어 이어서 하고, �
   assert.equal(save.code, h.s.code); assert.equal(save.room.gameId, 'tiles');
   b.s.destroy(); h.s.destroy();
 });
+
+test('루미큐브로 같이 넘어가기: 방장이 넘기면 참가자에게 새 코드가 가고, 참가자 부탁은 방장에게만 간다', async () => {
+  const storage = mem();
+  const h = mkHost(storage); const asks = [];
+  h.s.onGotoAsk = app => asks.push(app);
+  await tick();
+  const gotos = [];
+  const b = mkClient(h.s.code, '비'); b.s.onGoto = m => gotos.push(m); await tick(60);
+  b.s.askGoto('rummikub'); await tick();
+  assert.deepEqual(asks, ['rummikub']);
+  // 자리 없는 연결의 부탁은 무시
+  const x = rawConn(h.s.code); await tick();
+  x.send({ t: 'goto-ask', app: 'rummikub' }); await tick();
+  assert.deepEqual(asks, ['rummikub']);
+  h.s.dispatch({ type: 'select', id: 'cups' }); await tick();
+  assert.ok(loadHostSave(storage), '넘기기 전엔 저장본이 있다');
+  h.s.handoff('rummikub', 'ABCDE'); await tick();
+  assert.deepEqual(gotos.map(m => [m.t, m.app, m.code]), [['goto', 'rummikub', 'ABCDE']]);
+  assert.equal(loadHostSave(storage), null, '넘긴 방은 이어하기로 남지 않는다');
+  b.s.destroy();
+});
+
+test('넘어온 참가자는 방장이 늦게 열려도 몇 번 더 찾아 들어간다', async () => {
+  const code = 'LATE2';
+  const c = { rooms: [], closed: null };
+  c.s = new ClientSession({ code, name: '비', tries: 8, onRoom: m => c.rooms.push(m), onClosed: m => { c.closed = m; } });
+  c.s.scheduleReconnect = function () { if (this.destroyed || this.reconnectTimer) return; this.reconnectTimer = setTimeout(() => { this.reconnectTimer = null; this.reconnectNow(); }, 5); };
+  await tick(20);
+  await new Promise(r => setTimeout(r, 12));
+  assert.equal(c.closed, null, '두 번 못 찾아도 아직 포기하지 않는다');
+  const h = { rooms: [] };
+  h.s = new HostSession({ name: '방장', code, storage: mem(), onRoom: m => h.rooms.push(m) });
+  assert.equal(h.s.code, code, '받은 코드 그대로 방을 연다');
+  for (let i = 0; i < 20 && !c.rooms.length; i++) await new Promise(r => setTimeout(r, 10));
+  assert.equal(c.closed, null);
+  assert.deepEqual(c.rooms.at(-1).players.map(p => p.name), ['방장', '비']);
+  c.s.destroy(); h.s.destroy();
+});
