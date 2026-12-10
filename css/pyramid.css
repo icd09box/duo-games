@@ -1,0 +1,43 @@
+/* 수식 피라미드: 목표 수, 타일 피라미드(고른 순서 번호), 계산 미리보기, 나온 답 칩 */
+.pyramid-target { text-align: center; margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.pyramid-target b { display: inline-block; min-width: 64px; margin-left: 6px; padding: 2px 14px; border-radius: 10px; background: var(--accent); color: var(--accent-text); font-size: 30px; line-height: 1.3; }
+
+.pyramid-board { --t: min(64px, 17vw); display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px auto; }
+.pyramid-row { display: flex; gap: 6px; justify-content: center; }
+.pyramid-tile {
+  position: relative; width: var(--t); height: var(--t); border-radius: 10px; user-select: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #f3efe6; color: #15171d; border: 2px solid #d6d0c2; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.pyramid-op { position: absolute; left: 6px; top: 2px; font-size: calc(var(--t) * .28); font-weight: 700; color: #6b4f22; line-height: 1.2; }
+.pyramid-pos { position: absolute; right: 5px; bottom: 1px; font-size: 10px; color: #8a8475; }
+.pyramid-op-off { opacity: .3; text-decoration: line-through; }
+.pyramid-n { font-size: calc(var(--t) * .48); font-weight: 800; line-height: 1; }
+.pyramid-can { cursor: pointer; border-color: var(--accent); }
+.pyramid-can:hover { transform: translateY(-2px); }
+.pyramid-sel { cursor: pointer; background: #ffe6b0; border-color: var(--accent); outline: 3px solid var(--accent); transform: translateY(-3px); }
+.pyramid-off { opacity: .55; }
+.pyramid-order {
+  position: absolute; right: -7px; top: -7px; width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; font-weight: 800;
+  background: var(--accent); color: var(--accent-text); box-shadow: 0 0 0 2px var(--bg);
+}
+
+.pyramid-preview { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; margin: 8px 0; text-align: center; font-size: 15px; min-height: 42px; }
+.pyramid-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.pyramid-eq { font-size: 20px; font-weight: 800; margin-top: 2px; }
+.pyramid-hit { color: var(--good); }
+.pyramid-warn { color: var(--bad); font-size: 14px; }
+.pyramid-actions { justify-content: center; }
+.pyramid-done { border-color: var(--good); color: var(--good); }
+
+.pyramid-found { margin-top: 12px; }
+.pyramid-found-head { color: var(--muted); font-size: 14px; text-align: center; }
+.pyramid-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.pyramid-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; }
+.pyramid-chip small { color: var(--muted); }
+.pyramid-chip.pyramid-me { border-color: var(--accent); }
+.pyramid-chip.pyramid-opp { border-color: #6d7fa8; }
+.pyramid-chip.pyramid-none { border-style: dashed; color: var(--muted); }
+.pyramid-reveal { margin-top: 14px; }
+.pyramid-reveal summary { color: var(--muted); cursor: pointer; font-size: 14px; }

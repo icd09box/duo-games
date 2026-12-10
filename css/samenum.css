@@ -1,0 +1,40 @@
+/* 같은 숫자 찾기: 4×4 카드 판(숫자 칸·기호 칸), 가린 칸, 고른 순서 배지, 지난 라운드 공개 칸 */
+.samenum-board {
+  --cell: min(72px, 19vw);
+  display: grid; grid-template-columns: repeat(4, var(--cell)); grid-auto-rows: var(--cell); gap: min(8px, 2vw);
+  width: max-content; margin: 10px auto; padding: 8px; border-radius: var(--r);
+  background: var(--panel); border: 2px solid var(--line);
+}
+.samenum-board.samenum-active { border-color: var(--accent); }
+.samenum-board.samenum-memo { border-color: var(--draw); }
+
+.samenum-cell {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  border-radius: 10px; font-size: calc(var(--cell) * .48); font-weight: 800; line-height: 1;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.samenum-num { background: var(--tile-white); color: #1b1d22; }
+.samenum-op { background: #2c3a55; color: var(--draw); }
+.samenum-hidden { background: #2b303c; border: 1px solid var(--line); }
+.samenum-hidden::after { content: '?'; color: var(--muted); opacity: .35; font-size: calc(var(--cell) * .32); }
+.samenum-cell[role="button"] { cursor: pointer; }
+.samenum-can.samenum-hidden:hover { border-color: var(--accent); }
+
+/* 지난 라운드에 공개된 세 칸 */
+.samenum-open { box-shadow: 0 0 0 3px var(--accent); }
+/* 고른 칸: 순서 번호 */
+.samenum-sel { outline: 3px solid var(--accent); outline-offset: 2px; }
+.samenum-sel.samenum-hidden { background: rgba(242, 184, 75, .22); }
+.samenum-sel.samenum-hidden::after { content: ''; }
+.samenum-order {
+  position: absolute; top: 4px; left: 4px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-text); font-size: 13px; font-style: normal; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.samenum-target { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 8px 0 0; }
+.samenum-target small { color: var(--muted); font-size: 15px; }
+.samenum-target b { font-size: 44px; line-height: 1.1; color: var(--accent); }
+.samenum-count { font-weight: 800; font-variant-numeric: tabular-nums; }
+.samenum-actions { justify-content: center; }
+.samenum-actions .primary { min-width: 140px; }

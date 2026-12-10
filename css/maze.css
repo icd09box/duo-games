@@ -1,0 +1,72 @@
+/* 기억의 미로: 7×7 칸, 굵은 벽 선, 점선 길, 노란 화살표 미리보기, 방향 패드 */
+.maze-board {
+  --c: min(44px, 11.6vw); --wall: #e6e0d1;
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: repeat(7, var(--c)); grid-template-rows: repeat(7, var(--c));
+  width: max-content; margin: 10px auto; background: #171a21; border: 4px solid var(--wall); border-radius: 6px;
+}
+.maze-board.maze-myturn { box-shadow: 0 0 0 2px var(--accent); }
+
+.maze-cell { position: relative; user-select: none; }
+.maze-cell::before { content: ''; position: absolute; inset: 2px; border-radius: 5px; background: #262b36; }
+.maze-start::before { background: #3a3220; }
+.maze-exit::before { background: #1f3b2c; box-shadow: inset 0 0 0 2px var(--good); }
+.maze-can { cursor: pointer; }
+.maze-can::before { box-shadow: inset 0 0 0 2px rgba(242, 184, 75, .6); }
+.maze-flag { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--c) * .45); z-index: 1; }
+.maze-label { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 10px; color: var(--accent); z-index: 1; }
+
+/* 벽: (r,c) 칸의 아래(s)·오른쪽(e) 변에 그린다 */
+.maze-w { position: absolute; z-index: 3; background: var(--wall); border-radius: 3px; pointer-events: none; }
+.maze-ws { left: -3px; right: -3px; bottom: -3px; height: 6px; }
+.maze-we { top: -3px; bottom: -3px; right: -3px; width: 6px; }
+.maze-w.l1 { opacity: .4; }                       /* 다음 내 차례까지만 보임 */
+.maze-w.fresh { background: var(--bad); box-shadow: 0 0 6px var(--bad); }
+.maze-w.all { background: #6b7385; height: 4px; }  /* 끝나고 공개된(내가 못 본) 벽 */
+.maze-we.all { width: 4px; height: auto; right: -2px; }
+.maze-ws.all { bottom: -2px; }
+
+/* 지나간 길: 칸 가운데끼리 잇는 점선 */
+.maze-p { position: absolute; z-index: 2; pointer-events: none; }
+.maze-ps { left: calc(50% - 1.5px); width: 3px; top: 50%; height: var(--c); background: repeating-linear-gradient(to bottom, rgba(143, 163, 199, .85) 0 4px, transparent 4px 8px); }
+.maze-pe { top: calc(50% - 1.5px); height: 3px; left: 50%; width: var(--c); background: repeating-linear-gradient(to right, rgba(143, 163, 199, .85) 0 4px, transparent 4px 8px); }
+
+/* 갈 길 미리보기 */
+.maze-a { position: absolute; z-index: 4; background: var(--accent); border-radius: 3px; pointer-events: none; }
+.maze-an, .maze-as { left: calc(50% - 2.5px); width: 5px; height: var(--c); }
+.maze-an { bottom: 50%; }
+.maze-as { top: 50%; }
+.maze-aw, .maze-ae { top: calc(50% - 2.5px); height: 5px; width: var(--c); }
+.maze-aw { right: 50%; }
+.maze-ae { left: 50%; }
+.maze-a b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 12px; line-height: 1; }
+.maze-end::after { content: ''; position: absolute; inset: 20%; z-index: 4; border: 3px solid var(--accent); border-radius: 50%; pointer-events: none; }
+
+/* 말 */
+.maze-pc { position: absolute; z-index: 5; left: 23%; top: 23%; width: 54%; height: 54%; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .5); }
+.maze-pc.me { background: var(--accent); }
+.maze-pc.op { background: #8fa3e0; }
+.maze-pair .maze-pc { width: 40%; height: 40%; top: 30%; }
+.maze-pair .maze-pc.op { left: 6%; }
+.maze-pair .maze-pc.me { left: 54%; }
+.maze-x { position: absolute; z-index: 4; right: 2px; top: 0; color: var(--bad); font-style: normal; font-weight: 800; font-size: 13px; }
+
+.maze-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px; }
+.maze-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.maze-key { display: inline-block; }
+.maze-key.me, .maze-key.op { width: 13px; height: 13px; border-radius: 50%; }
+.maze-key.me { background: var(--accent); }
+.maze-key.op { background: #8fa3e0; }
+.maze-key.wall { width: 16px; height: 5px; border-radius: 2px; background: var(--wall, #e6e0d1); }
+.maze-key.path { width: 16px; height: 3px; background: repeating-linear-gradient(to right, rgba(143, 163, 199, .85) 0 4px, transparent 4px 8px); }
+
+/* 방향 패드 */
+.maze-pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 46px); gap: 6px; justify-content: center; margin: 10px auto 0; }
+.maze-dir { padding: 0; font-size: 22px; font-weight: 800; }
+.maze-dn { grid-area: 1 / 2; }
+.maze-dw { grid-area: 2 / 1; }
+.maze-de { grid-area: 2 / 3; }
+.maze-ds { grid-area: 3 / 2; }
+.maze-count { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 15px; }
+.maze-actions { justify-content: center; }
+.maze-dbl { color: var(--muted); font-size: 12.5px; align-self: center; }

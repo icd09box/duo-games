@@ -1,0 +1,59 @@
+/* 거꾸로 대답: 남은 횟수 칸, 숫자 칸, 숫자 판, 질문 종류 버튼, 대답 버튼(참말·거짓말 표시), 기록 표 */
+.liar-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
+.liar-stat { display: flex; flex-direction: column; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 4px; }
+.liar-stat small { color: var(--muted); font-size: 12px; }
+.liar-stat b { font-size: 22px; line-height: 1.2; }
+.liar-stat span { color: var(--muted); font-size: 12px; }
+
+.liar-codes { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 6px 0; }
+.liar-codes > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.liar-codes small { color: var(--muted); font-size: 12.5px; }
+.liar-code { display: inline-flex; gap: 4px; }
+.liar-d {
+  --d: min(34px, 9vw);
+  display: inline-flex; align-items: center; justify-content: center; width: var(--d); height: calc(var(--d) * 1.2);
+  border-radius: 8px; background: #12141a; border: 1px solid var(--line); font-size: calc(var(--d) * .6); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.liar-d.liar-empty { border-style: dashed; }
+.liar-big .liar-d { --d: min(46px, 12vw); }
+.liar-opp .liar-d { border-color: var(--accent); color: var(--accent); }
+.liar-center { display: flex; justify-content: center; margin: 6px 0; }
+.liar-center.actions { margin-top: 8px; }
+
+.liar-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px auto; max-width: 320px; }
+.liar-pos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.liar-key { padding: 10px 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+.liar-pos .liar-key { font-size: 14px; }
+.liar-key.liar-can { border-color: #4a5266; }
+.liar-key.liar-used { background: var(--accent); color: var(--accent-text); border-color: var(--accent); opacity: .45; }
+.liar-key.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; outline: none; }
+
+.liar-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.liar-kind { font-size: 14px; padding: 10px 6px; }
+.liar-kind.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; outline: none; }
+.liar-kind-guess:not(.on):not(:disabled) { border-color: var(--good); color: var(--good); }
+
+.liar-row { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 6px; margin: 6px 0; }
+.liar-row > small { color: var(--muted); font-size: 12.5px; text-align: center; }
+.liar-row .liar-pad { margin: 0; max-width: none; }
+.liar-preview { text-align: center; font-size: 18px; font-weight: 700; margin: 12px 0 0; }
+
+.liar-asked { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin: 10px 0; }
+.liar-asked small { color: var(--muted); font-size: 12.5px; }
+.liar-asked b { font-size: 18px; text-align: center; }
+.liar-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.liar-ans { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px; }
+.liar-ans b { font-size: 22px; }
+.liar-ans small { font-size: 12.5px; }
+.liar-ans-lie { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.liar-ans-truth { border-color: var(--good); }
+.liar-ans-truth small { color: var(--good); }
+.liar-ans-truth:disabled small { color: var(--muted); }
+
+.liar-tag-truth { color: var(--good); font-weight: 700; }
+.liar-tag-lie { color: var(--bad); font-weight: 700; }
+.liar-wait { color: var(--muted); }
+.liar-mono { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.liar-log table td:nth-child(2) { text-align: left; }
+.liar-log .hint { text-align: left; }

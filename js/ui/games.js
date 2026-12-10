@@ -9,6 +9,15 @@ import blindomok from './board/blindomok.js';
 import bidomok from './board/bidomok.js';
 import rail from './board/rail.js';
 import link from './board/link.js';
+import samenum from './board/samenum.js';
+import hexagon from './board/hexagon.js';
+import liar from './board/liar.js';
+import truth from './board/truth.js';
+import signal from './board/signal.js';
+import maze from './board/maze.js';
+import pyramid from './board/pyramid.js';
+import gyulhap from './board/gyulhap.js';
+import pairs from './board/pairs.js';
 
 const localAttr = o => `data-local='${esc(JSON.stringify(o))}'`;
 const sendLocal = a => `data-send-local='${esc(JSON.stringify(a))}'`;
@@ -139,4 +148,4 @@ function cups(v, c) {
   return h;
 }
 
-export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link };
+export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, samenum, hexagon, liar, truth, signal, maze, pyramid, gyulhap, pairs };

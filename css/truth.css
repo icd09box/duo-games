@@ -1,0 +1,59 @@
+/* 카드 순서 맞히기: 카드 6장(번호마다 색), 카드 고르기 판, 질문 종류 버튼, 메모판(카드×자리), 기록 표 */
+.truth-label { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+.truth-row { display: flex; justify-content: center; gap: 5px; margin: 4px 0 6px; }
+.truth-card {
+  --w: min(34px, 9vw);
+  display: inline-flex; align-items: center; justify-content: center; width: var(--w); height: calc(var(--w) * 1.35);
+  border-radius: 7px; font-weight: 800; font-size: calc(var(--w) * .55); color: #15171d;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums;
+}
+.truth-big .truth-card { --w: min(44px, 12vw); }
+.truth-card.truth-small { --w: 22px; box-shadow: none; border-radius: 5px; }
+.truth-card.truth-empty { background: transparent; border: 1px dashed var(--line); box-shadow: none; }
+.truth-c1 { background: #f2b84b; }
+.truth-c2 { background: #4cc38a; }
+.truth-c3 { background: #6aa8f0; }
+.truth-c4 { background: #ef6b6b; }
+.truth-c5 { background: #b58cf0; }
+.truth-c6 { background: #e8e3d6; }
+.truth-card.truth-used { opacity: .3; }
+.truth-opp .truth-card { outline: 2px solid var(--accent); outline-offset: 1px; }
+.truth-center { justify-content: center; }
+
+.truth-pick { display: flex; justify-content: center; gap: 6px; margin: 10px 0 4px; flex-wrap: wrap; }
+.truth-cardbtn { padding: 4px; border-radius: 10px; background: transparent; border: 2px solid transparent; }
+.truth-cardbtn.truth-can { border-color: var(--line); }
+.truth-cardbtn.truth-can:hover { border-color: var(--accent); }
+.truth-cardbtn .truth-card { --w: min(40px, 10.5vw); }
+
+.truth-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.truth-kind { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 14px; padding: 8px 6px; }
+.truth-kind small { font-size: 12px; color: var(--muted); }
+.truth-kind.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; outline: none; }
+.truth-kind.on small { color: var(--accent-text); }
+.truth-kind-guess:not(.on):not(:disabled) { border-color: var(--good); color: var(--good); }
+
+.truth-qrow { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px; margin: 6px 0; }
+.truth-qrow > small { color: var(--muted); font-size: 12.5px; text-align: right; }
+.truth-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.truth-key { padding: 9px 0; font-size: 17px; font-variant-numeric: tabular-nums; }
+.truth-key.truth-can { border-color: #4a5266; }
+.truth-key.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; outline: none; }
+.truth-preview { text-align: center; font-size: 18px; font-weight: 700; margin: 12px 0 0; }
+
+.truth-memobox { margin-top: 14px; }
+.truth-memobox summary { color: var(--muted); cursor: pointer; font-size: 14px; }
+.truth-memobox summary small { font-size: 12px; }
+.truth-memo {
+  --m: min(38px, 10.5vw);
+  display: grid; grid-template-columns: repeat(7, var(--m)); grid-auto-rows: var(--m); gap: 3px;
+  width: max-content; margin: 8px auto 4px;
+}
+.truth-mh { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
+.truth-mc { padding: 0; border-radius: 6px; font-size: calc(var(--m) * .5); line-height: 1; background: #12141a; }
+.truth-mc.truth-m1 { color: var(--bad); }
+.truth-mc.truth-m2 { color: var(--good); font-weight: 800; border-color: var(--good); }
+
+.truth-mono { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.truth-log table td:nth-child(2) { text-align: left; }
+.truth-log .hint { text-align: left; }

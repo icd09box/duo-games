@@ -1,0 +1,45 @@
+/* 셋 맞추기: 3×3 카드(바탕 3가지 밝기 + SVG 도형 3가지 × 색 3가지), 고른 카드 강조, 나온 합 칩 */
+.gyulhap-board { --g: min(96px, 26vw); display: grid; grid-template-columns: repeat(3, var(--g)); gap: 8px; justify-content: center; margin: 10px auto; }
+.gyulhap-card {
+  position: relative; width: var(--g); height: calc(var(--g) * 1.08); border-radius: 12px; user-select: none;
+  display: flex; align-items: center; justify-content: center; border: 3px solid transparent; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+/* 바탕: 흰색·회색·검정 */
+.gyulhap-f0 { background: #f3efe6; }
+.gyulhap-f1 { background: #8d94a1; }
+.gyulhap-f2 { background: #0f1115; border-color: #3a404d; }
+.gyulhap-svg { width: 74%; height: 74%; }
+.gyulhap-svg * { stroke: rgba(0, 0, 0, .45); stroke-width: 3; stroke-linejoin: round; }
+.gyulhap-f2 .gyulhap-svg * { stroke: rgba(255, 255, 255, .55); }
+/* 색: 빨강·노랑·파랑(빨강·초록 구분이 어려운 사람도 보기 쉽게) */
+.gyulhap-c0 * { fill: #ef4444; }
+.gyulhap-c1 * { fill: #facc15; }
+.gyulhap-c2 * { fill: #3b82f6; }
+.gyulhap-no {
+  position: absolute; left: 5px; top: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: rgba(0, 0, 0, .55); color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.gyulhap-can { cursor: pointer; }
+.gyulhap-can:hover { transform: translateY(-2px); }
+.gyulhap-sel { cursor: pointer; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent), 0 0 14px rgba(242, 184, 75, .6); transform: translateY(-3px); }
+.gyulhap-off { opacity: .6; }
+
+.gyulhap-warn { color: var(--bad); }
+.gyulhap-actions { justify-content: center; }
+.gyulhap-actions button { min-width: 84px; font-size: 17px; }
+.gyulhap-gyul { border-color: var(--good); color: var(--good); font-weight: 700; }
+
+.gyulhap-found { margin-top: 12px; }
+.gyulhap-found-head { color: var(--muted); font-size: 14px; text-align: center; }
+.gyulhap-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.gyulhap-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; }
+.gyulhap-chip small { color: var(--muted); }
+.gyulhap-chip.gyulhap-me { border-color: var(--accent); }
+.gyulhap-chip.gyulhap-opp { border-color: #6d7fa8; }
+.gyulhap-chip.gyulhap-none { border-style: dashed; color: var(--muted); }
+
+.gyulhap-reveal { margin-top: 14px; }
+.gyulhap-reveal summary { color: var(--muted); cursor: pointer; font-size: 14px; }
+.gyulhap-mini { --g: min(52px, 15vw); gap: 5px; }
+.gyulhap-small { border-radius: 8px; border-width: 2px; }
+.gyulhap-small .gyulhap-no { left: 2px; top: 2px; min-width: 14px; height: 14px; font-size: 10px; line-height: 14px; padding: 0 2px; }
