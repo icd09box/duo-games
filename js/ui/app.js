@@ -7,7 +7,10 @@ import { goTo, takeHandoff } from '../handoff.js';
 import { ORIGINS, originLong, originTitle, originSeason, SHOWS, showKey, showShort } from '../games/origins.js';
 import { splitColumns, WIDE_QUERY } from './layout.js';
 import { NAME_MAX } from '../room.js';
-import { LocalSession, LEVELS } from '../bot.js';
+// 컴퓨터 상대(js/bot.js + js/bots/ 43개 파일)는 처음 화면을 늦추지 않게 필요할 때 불러온다(쉬는 틈에 미리 받아 둠)
+const LEVELS = { easy: '쉬움', normal: '보통' };
+let botMod = null;
+const loadBot = () => botMod || (botMod = import('../bot.js'));
 
 const $ = id => document.getElementById(id);
 let session = null, mode = null, room = null, local = {}, localKey = '';
@@ -77,12 +80,20 @@ function startHost(restore = null, code = null) {
 $('hostBtn').addEventListener('click', () => startHost());
 // 컴퓨터랑 하기: 연결 없이 이 브라우저 안에서 방을 열고 상대 자리에 컴퓨터(쉬움·보통)
 const cpuLevel = () => (LEVELS[localStorage.getItem('duo-cpu')] ? localStorage.getItem('duo-cpu') : 'normal');
-function startCpu() {
-  const name = myName() || '나';
-  mode = 'cpu'; local = {}; setNet('');
-  session = new LocalSession({ name, level: cpuLevel(), onRoom: m => onRoom(m), onError: e => toast(e) });
+let cpuStarting = false;
+async function startCpu() {
+  if (cpuStarting) return;
+  cpuStarting = true; $('cpuBtn').classList.add('loading');
+  try {
+    const { LocalSession } = await loadBot();
+    const name = myName() || '나';
+    mode = 'cpu'; local = {}; setNet('');
+    session = new LocalSession({ name, level: cpuLevel(), onRoom: m => onRoom(m), onError: e => toast(e) });
+  } catch { botMod = null; toast('컴퓨터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+  finally { cpuStarting = false; $('cpuBtn').classList.remove('loading'); }
 }
 $('cpuBtn').addEventListener('click', startCpu);
+(window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => loadBot().catch(() => { botMod = null; }));
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-level]');
   if (!b || mode !== 'cpu' || !session) return;
