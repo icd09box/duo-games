@@ -24,10 +24,15 @@ import maze from './maze.js';
 import pyramid from './pyramid.js';
 import gyulhap from './gyulhap.js';
 import pairs from './pairs.js';
+import sunmoon from './sunmoon.js';
+import quattro from './quattro.js';
+import laser from './laser.js';
+import cardjang from './cardjang.js';
+import yut from './yut.js';
 
 export const GROUPS = [
-  { title: '카드·숫자 심리전', games: [tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups] },
-  { title: '판 위 전략', games: [morris, tiger, janggi12, walls, blindomok, bidomok, rail, link] },
+  { title: '카드·숫자 심리전', games: [tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, sunmoon, quattro] },
+  { title: '판 위 전략', games: [morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, laser, cardjang, yut] },
   { title: '추리·기억·계산', games: [liar, truth, signal, maze, samenum, hexagon, pyramid, gyulhap, pairs] },
 ];
 export const GAME_LIST = GROUPS.flatMap(g => g.games);

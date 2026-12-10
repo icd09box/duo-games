@@ -1,0 +1,42 @@
+/* 해달별 컵: 컵 9개 한 줄(닫힌 컵 · 내가 본 컵 · 열린 컵 · 끝나고 공개), 지금 컵 강조, 본 사람 점(노랑 = 나, 파랑 = 상대) */
+.sunmoon-board { --c: min(46px, 8.6vw); width: max-content; max-width: 100%; margin: 10px auto 6px; }
+.sunmoon-row { display: grid; grid-template-columns: repeat(9, var(--c)); gap: min(5px, 1vw); justify-content: center; padding-top: 6px; }
+.sunmoon-cup { display: flex; flex-direction: column; align-items: center; gap: 3px; user-select: none; }
+.sunmoon-no {
+  min-width: 20px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
+  color: var(--muted); background: #2b303c;
+}
+/* 엎어 둔 컵: 위가 둥근 컵 모양 */
+.sunmoon-body {
+  width: var(--c); height: calc(var(--c) * 1.25); display: flex; align-items: center; justify-content: center;
+  border-radius: 45% 45% 7px 7px / 32% 32% 7px 7px; border: 2px solid #6b3020;
+  background: linear-gradient(180deg, #cf6b45, #8f3f28); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25), 0 2px 0 rgba(0, 0, 0, .35);
+  transition: transform .15s;
+}
+.sunmoon-face { font-size: calc(var(--c) * .5); line-height: 1; color: #f6dccb; font-weight: 800; }
+/* 내가 본 컵(아직 안 열림): 컵은 그대로, 기호를 밝은 동그라미에 */
+.sunmoon-peek .sunmoon-body { border: 2px dashed var(--accent); }
+.sunmoon-peek .sunmoon-face { background: rgba(255, 255, 255, .82); border-radius: 50%; padding: 3px; font-size: calc(var(--c) * .42); }
+/* 열린 컵: 들어 올려 기호가 보임 */
+.sunmoon-open .sunmoon-body { background: var(--tile-white); border-color: #d6d0c2; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); transform: translateY(-4px); }
+/* 끝나고 공개된(안 열렸던) 컵 */
+.sunmoon-reveal .sunmoon-body { background: #3a3f4c; border-color: #4a5266; border-style: dashed; box-shadow: none; }
+/* 지금 거는 컵 */
+.sunmoon-now .sunmoon-no { background: var(--accent); color: var(--accent-text); }
+.sunmoon-now .sunmoon-body { box-shadow: 0 0 0 3px var(--accent), 0 0 14px rgba(242, 184, 75, .55); transform: translateY(-2px); }
+.sunmoon-marks { display: flex; gap: 3px; min-height: 10px; align-items: center; }
+.sunmoon-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 0; }
+.sunmoon-dot-me { background: var(--accent); }
+.sunmoon-dot-opp { background: #5b8def; }
+
+.sunmoon-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.sunmoon-left b { color: var(--text); margin-left: 4px; white-space: nowrap; }
+.sunmoon-keys { white-space: nowrap; }
+.sunmoon-keys .sunmoon-dot { margin-left: 4px; }
+
+.sunmoon-bet { margin-top: 6px; }
+.sunmoon-said { text-align: center; margin: 10px 0 2px; }
+.sunmoon-said b { color: var(--accent); }
+.sunmoon-syms { justify-content: center; }
+.sunmoon-syms button { min-width: 96px; }
+.sunmoon-first { color: var(--muted); font-size: 11.5px; }

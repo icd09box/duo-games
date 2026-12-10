@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Room } from '../js/room.js';
 import { GAMES, GROUPS } from '../js/games/index.js';
+const FIRST = ['tiles', 'bid99', 'tilebet', 'indian', 'holdem', 'twoface', 'bigsmall', 'cups'];
 import { handValue, compareValues } from '../js/games/holdem.js';
 import { newBetting, startHand, bet, settle } from '../js/games/betting.js';
 
@@ -44,7 +45,7 @@ function randomAction(id, v, rng) {
 }
 
 // 1차 게임만 여기서 무작위로 끝까지 둔다(2차부터는 게임마다 test/<id>.test.js에 같은 검사가 있다)
-for (const g of GROUPS[0].games) {
+for (const g of GROUPS[0].games.filter(g => FIRST.includes(g.id))) {
   test(`${g.title}: 무작위로 끝까지 30판(예외 없음, 결과·승수 기록)`, () => {
     const rng = seeded(7 + g.id.length);
     const { room, views } = mkRoom(rng);

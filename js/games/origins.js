@@ -27,6 +27,12 @@ export const ORIGINS = {
   pyramid: { show: D, seasons: '시즌2', name: '수식 피라미드', when: '감옥 매치' },
   gyulhap: { show: G, seasons: '시즌1·2·4', name: '결! 합!', when: '결승·데스매치' },
   pairs: { show: G, seasons: '시즌1·2·4', name: '같은 그림 찾기', when: '데스매치' },
+  // 4차: 방송에선 구경꾼·팀원이 있어야 했거나 시판 보드게임과 비슷해서, 둘이 하게 규칙을 바꾼 것
+  laser: { show: G, seasons: '시즌2', name: '레이저 체스', when: '데스매치' },
+  cardjang: { show: D, seasons: '시즌3', name: '카드 장기', when: '결승' },
+  yut: { show: G, seasons: '시즌1·4', name: '전략 윷놀이', when: '데스매치' },
+  sunmoon: { show: G, seasons: '시즌2', name: '해, 달, 별', when: '데스매치' },
+  quattro: { show: G, seasons: '시즌2·4', name: '콰트로', when: '데스매치·결승' },
 };
 /** 카드에 쓰는 짧은 출처: "지니어스 2·4 · 흑과 백" */
 export const originShort = id => { const o = ORIGINS[id]; return o ? `${o.show.replace('더 ', '')} ${o.seasons.replace('시즌', '')} · ${o.name}` : ''; };

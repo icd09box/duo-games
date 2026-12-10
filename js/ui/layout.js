@@ -17,6 +17,11 @@ export const STAGE = {
   hexagon: '.hexagon-board',
   gyulhap: '.gyulhap-board, .gyulhap-actions',
   pairs: '.pairs-board',
+  sunmoon: '.sunmoon-board',
+  quattro: '.quattro-board',
+  laser: '.laser-board',
+  cardjang: '.cardjang-board',
+  yut: '.yut-board',
 };
 export const SIDE = '.history, details, .last, .pyramid-found, .gyulhap-found';
 export const WIDE_QUERY = '(min-width: 900px), (min-width: 640px) and (orientation: landscape)';

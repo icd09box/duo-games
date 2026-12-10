@@ -1,0 +1,70 @@
+/* 네 장 모으기: 4색 숫자 카드(왼쪽 위에 색 글자: 빨·노·초·파·검), 보따리 4개(나·상대 표시), 연 보따리, 내 패(숨김 = 점선, 펼침 = 실선) */
+.quattro-board { --q: min(60px, 15vw); width: max-content; max-width: 100%; margin: 8px auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.quattro-label { font-size: 13px; color: var(--muted); text-align: center; }
+.quattro-label small { font-size: 12px; }
+.quattro-hand { display: flex; gap: min(8px, 2vw); justify-content: center; }
+.quattro-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.quattro-state { font-size: 11px; color: var(--muted); line-height: 1.2; }
+
+.quattro-card {
+  position: relative; width: var(--q); height: calc(var(--q) * 1.35); border-radius: 9px; user-select: none;
+  display: flex; align-items: center; justify-content: center; border: 3px solid transparent; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.quattro-card b { font-size: calc(var(--q) * .46); line-height: 1; font-weight: 800; }
+.quattro-card small { position: absolute; left: 4px; top: 2px; font-size: 11px; font-weight: 700; line-height: 1.2; }
+/* 색(빨강·초록 구분이 어려워도 글자로 읽히게) */
+.quattro-red { background: #e5484d; color: #fff; }
+.quattro-yellow { background: #f5c518; color: #2a2000; }
+.quattro-green { background: #2f9e5b; color: #fff; }
+.quattro-blue { background: #3b7cf0; color: #fff; }
+.quattro-black { background: #0c0d10; color: #fff; border-color: #6b7280; }
+.quattro-back { background: repeating-linear-gradient(45deg, #3a4256, #3a4256 5px, #2e3546 5px, #2e3546 10px); border-color: #4a5266; }
+
+/* 내 패: 숨김(상대는 못 봄)은 점선, 펼침은 실선 흰 테두리 */
+.quattro-hidden { border-style: dashed; border-color: rgba(255, 255, 255, .6); }
+.quattro-up { border-color: #fff; }
+.quattro-black.quattro-up { border-color: #fff; }
+.quattro-late { opacity: .75; border-style: dashed; border-color: rgba(255, 255, 255, .45); }
+.quattro-new::after {
+  content: '새'; position: absolute; right: -6px; top: -8px; padding: 0 5px; border-radius: 999px;
+  background: #5b8def; color: #fff; font-size: 11px; font-weight: 700; line-height: 17px;
+}
+.quattro-can { cursor: pointer; }
+.quattro-card.quattro-can:hover { transform: translateY(-2px); }
+.quattro-card.quattro-sel { border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(242, 184, 75, .6); transform: translateY(-5px); }
+
+/* 보따리 */
+.quattro-bundles { display: grid; grid-template-columns: repeat(4, min(80px, 20vw)); gap: min(8px, 1.8vw); margin: 6px 0 2px; }
+.quattro-bundle {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; min-height: calc(min(80px, 20vw) * 1.25);
+  border-radius: 12px; border: 2px solid var(--line); background: var(--panel); user-select: none;
+}
+.quattro-bundle.quattro-can { border-color: var(--accent); }
+.quattro-bundle.quattro-can:hover { transform: translateY(-2px); }
+.quattro-bundle.quattro-isopen { border-color: #5b8def; box-shadow: 0 0 12px rgba(91, 141, 239, .55); }
+.quattro-bundle.quattro-done { opacity: .6; }
+.quattro-bno { font-size: 12.5px; font-weight: 700; }
+.quattro-stack { position: relative; width: 38px; height: 42px; }
+.quattro-stack i {
+  position: absolute; top: 2px; width: 26px; height: 36px; border-radius: 5px; border: 1px solid #4a5266;
+  background: repeating-linear-gradient(45deg, #3a4256, #3a4256 4px, #2e3546 4px, #2e3546 8px);
+}
+.quattro-stack i:nth-child(1) { left: 0; transform: rotate(-10deg); }
+.quattro-stack i:nth-child(2) { left: 6px; }
+.quattro-stack i:nth-child(3) { left: 12px; transform: rotate(10deg); }
+.quattro-mini { display: flex; gap: 2px; }
+.quattro-card.quattro-small { --q: min(22px, 5.4vw); border-width: 1px; border-radius: 4px; box-shadow: none; }
+.quattro-small small { display: none; }
+/* 바꾼 표시: 안 바꿈 = 흐린 점선, 바꿈 = 색 채움(나 노랑, 상대 파랑) */
+.quattro-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.quattro-tag { font-style: normal; font-size: 10.5px; line-height: 16px; padding: 0 5px; border-radius: 999px; border: 1px dashed var(--line); color: var(--muted); white-space: nowrap; opacity: .7; }
+.quattro-tag.quattro-on { border-style: solid; font-weight: 700; opacity: 1; }
+.quattro-tag-me.quattro-on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.quattro-tag-opp.quattro-on { background: #5b8def; color: #fff; border-color: #5b8def; }
+
+/* 내가 연 보따리 */
+.quattro-open { border: 2px dashed #5b8def; border-radius: 12px; padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+
+/* 글 속 작은 카드 */
+.quattro-chip { display: inline-block; min-width: 26px; padding: 0 4px; border-radius: 5px; font-size: 12.5px; font-weight: 700; line-height: 19px; text-align: center; vertical-align: 1px; border: 0; }
+.quattro-actions { justify-content: center; }

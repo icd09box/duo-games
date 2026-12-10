@@ -18,6 +18,11 @@ import maze from './board/maze.js';
 import pyramid from './board/pyramid.js';
 import gyulhap from './board/gyulhap.js';
 import pairs from './board/pairs.js';
+import sunmoon from './board/sunmoon.js';
+import quattro from './board/quattro.js';
+import laser from './board/laser.js';
+import cardjang from './board/cardjang.js';
+import yut from './board/yut.js';
 
 const localAttr = o => `data-local='${esc(JSON.stringify(o))}'`;
 const sendLocal = a => `data-send-local='${esc(JSON.stringify(a))}'`;
@@ -148,4 +153,4 @@ function cups(v, c) {
   return h;
 }
 
-export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, samenum, hexagon, liar, truth, signal, maze, pyramid, gyulhap, pairs };
+export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, samenum, hexagon, liar, truth, signal, maze, pyramid, gyulhap, pairs, sunmoon, quattro, laser, cardjang, yut };

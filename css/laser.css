@@ -1,0 +1,60 @@
+/* 거울 레이저 */
+.laser-board { --cs: min(50px, 12vw); --beam-me: #ff5d5d; --beam-op: #4fd3ff; --silver: #e9eef7; width: max-content; margin: 8px auto; padding: 4px; background: var(--line); border-radius: 12px; }
+.laser-grid { position: relative; display: grid; grid-template-columns: repeat(var(--n, 7), var(--cs)); grid-auto-rows: var(--cs); border-radius: 8px; overflow: hidden; }
+.laser-cell { position: relative; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .35); }
+.laser-cell.laser-lt { background: #2b303c; }
+.laser-cell.laser-dk { background: #252933; }
+.laser-cell.laser-last { box-shadow: inset 0 0 0 2px #6d7fa8; }
+.laser-cell.laser-danger { background: #4a2228; }
+.laser-cell.laser-pick, .laser-cell.laser-can { cursor: pointer; }
+.laser-cell.laser-pick .laser-pc { filter: drop-shadow(0 0 3px rgba(242, 184, 75, .8)); }
+.laser-cell.laser-sel { box-shadow: inset 0 0 0 3px var(--accent); }
+.laser-cell.laser-can::after { content: ''; position: absolute; width: 24%; height: 24%; border-radius: 50%; background: var(--accent); opacity: .85; pointer-events: none; }
+.laser-cell.laser-can.laser-on::after { width: auto; height: auto; inset: 6%; border-radius: 18%; background: transparent; border: 3px solid var(--accent); opacity: 1; }
+.laser-cell.laser-ghost { box-shadow: inset 0 0 0 2px rgba(242, 184, 75, .55); background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(242, 184, 75, .12) 5px 10px); }
+
+/* 말: 내 말 금색, 상대 말 파란색, 거울·방패의 반사 면은 은색 */
+.laser-pc { width: 86%; height: 86%; flex: none; overflow: visible; }
+.laser-pc .laser-body { stroke: rgba(0, 0, 0, .45); stroke-width: 3; }
+.laser-pc.laser-me .laser-body { fill: var(--accent); }
+.laser-pc.laser-op .laser-body { fill: #8fa3e0; }
+.laser-pc .laser-face { stroke: var(--silver); stroke-width: 9; stroke-linecap: round; }
+.laser-pc .laser-face-bar { fill: var(--silver); stroke: rgba(0, 0, 0, .35); stroke-width: 2; }
+.laser-pc .laser-nozzle { stroke: rgba(0, 0, 0, .4); stroke-width: 3; }
+.laser-pc.laser-me .laser-nozzle { fill: var(--beam-me); }
+.laser-pc.laser-op .laser-nozzle { fill: var(--beam-op); }
+.laser-pc text { font-size: 38px; font-weight: 800; fill: #1b1406; }
+.laser-pc.laser-op text { fill: #16203a; }
+.laser-pc.laser-k-king .laser-body { stroke-width: 6; stroke: rgba(255, 255, 255, .7); }
+.laser-pc.laser-planned { filter: drop-shadow(0 0 4px #fff); }
+
+/* 빛(판 위에 겹친 SVG, 칸 1개 = 1) */
+.laser-beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.laser-beam { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.laser-beam.laser-solid { stroke-width: .12; opacity: .85; }
+.laser-beam.laser-dash { stroke-width: .06; stroke-dasharray: .16 .12; opacity: .9; }
+.laser-beam.laser-b-me, .laser-x.laser-b-me, .laser-aim.laser-b-me { stroke: var(--beam-me); }
+.laser-beam.laser-b-op, .laser-x.laser-b-op, .laser-aim.laser-b-op { stroke: var(--beam-op); }
+.laser-x { fill: none; stroke-width: .12; stroke-linecap: round; }
+.laser-aim { fill: none; stroke-width: .05; stroke-dasharray: .1 .08; }
+.laser-aim.laser-aim-king { stroke-width: .09; stroke-dasharray: none; }
+.laser-stop { fill: #fff; }
+
+.laser-legend { width: 0; min-width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; padding: 6px 4px 2px; color: var(--muted); font-size: 12px; }
+.laser-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.laser-legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+.laser-legend i.laser-b-me { background: var(--beam-me); }
+.laser-legend i.laser-b-op { background: var(--beam-op); }
+
+.laser-note { text-align: center; font-size: 14px; margin: 4px 0 8px; color: var(--text); }
+.laser-note.laser-bad { color: var(--bad); font-weight: 700; }
+.laser-note.laser-good { color: var(--good); font-weight: 700; }
+.laser-actions { justify-content: center; }
+.laser-log td:nth-child(3), .laser-log td:nth-child(4) { text-align: left; }
+
+.laser-help { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.laser-help summary { cursor: pointer; font-size: 14px; }
+.laser-help ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.laser-help li { display: flex; align-items: center; gap: 10px; }
+.laser-help li .laser-pc { width: 30px; height: 30px; }
+.laser-help b { color: var(--text); margin-right: 4px; }

@@ -199,7 +199,7 @@ p.origin { font-size: 13px; margin: 8px 0; }
   .home-cols .game-chip, .lobby-cols .game-card { padding-top: 5px; padding-bottom: 5px; }
   .home-cols .game-chip small, .lobby-cols .game-card small, .home-cols .game-chip .origin, .lobby-cols .game-card .origin { line-height: 1.3; }
   .lobby-cols .col-list > h2 { display: none; }   /* 넓은 화면 대기방은 묶음 제목만으로 충분 */
-  .home-cols .game-list, .lobby-cols .game-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .home-cols .game-list, .lobby-cols .game-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .play-body.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
   .play-body.wide .play-side { position: sticky; top: 56px; max-height: calc(100vh - 130px); overflow: auto; }
   .play-body.wide .play-side > :first-child { margin-top: 0; }

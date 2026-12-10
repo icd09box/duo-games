@@ -1,0 +1,68 @@
+/* 이동 카드 장기 */
+.cardjang-board { --cs: min(58px, 15vw); display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
+.cardjang-grid { display: grid; grid-template-columns: repeat(5, var(--cs)); grid-auto-rows: var(--cs); gap: 3px; padding: 4px; background: var(--line); border-radius: 14px; }
+.cardjang-cell { position: relative; display: flex; align-items: center; justify-content: center; background: #2a2f3a; border-radius: 8px; }
+.cardjang-cell.goal { background: #33301f; }   /* 내 왕이 들어가면 이기는 칸(상대 왕 처음 칸) */
+.cardjang-cell.home { background: #262d40; }   /* 상대 왕이 노리는 내 왕 처음 칸 */
+.cardjang-cell.goal::before, .cardjang-cell.home::before { position: absolute; top: 2px; left: 5px; font-size: 12px; line-height: 1; pointer-events: none; }
+.cardjang-cell.goal::before { content: '★'; color: var(--accent); }
+.cardjang-cell.home::before { content: '☆'; color: #8fa3c7; }
+.cardjang-cell.last { box-shadow: inset 0 0 0 2px #6d7fa8; }
+.cardjang-cell.pick, .cardjang-cell.alt, .cardjang-cell.can { cursor: pointer; }
+.cardjang-cell.pick .cardjang-pc { box-shadow: 0 0 0 3px rgba(242, 184, 75, .5); }
+.cardjang-cell.sel { box-shadow: inset 0 0 0 3px var(--accent); }
+.cardjang-cell.sel .cardjang-pc { transform: translateY(-3px); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+.cardjang-cell.can::after { content: ''; position: absolute; width: 26%; height: 26%; border-radius: 50%; background: var(--accent); opacity: .9; pointer-events: none; }
+.cardjang-cell.can.cap::after { width: auto; height: auto; inset: 6%; border-radius: 50%; background: transparent; border: 3px solid var(--accent); }
+.cardjang-cell.peek::after { content: ''; position: absolute; width: 20%; height: 20%; border-radius: 50%; border: 2px solid var(--accent); opacity: .45; pointer-events: none; }
+
+.cardjang-pc { display: inline-flex; align-items: center; justify-content: center; width: 78%; height: 78%; border-radius: 50%; font-weight: 800; font-size: calc(var(--cs) * .38); line-height: 1; user-select: none; flex: none; }
+.cardjang-pc.me { background: #f3e5c0; color: #3a2a08; border: 2px solid var(--accent); }
+.cardjang-pc.op { background: #cdd6ec; color: #1d2740; border: 2px solid #6d7fa8; }
+.cardjang-pc.king { border-width: 4px; font-size: calc(var(--cs) * .42); }
+.cardjang-pc.pawn { width: 66%; height: 66%; font-size: calc(var(--cs) * .32); }
+
+.cardjang-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.cardjang-legend b.g { color: var(--accent); }
+.cardjang-legend b.h { color: #8fa3c7; }
+
+/* 카드 */
+.cardjang-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cardjang-card { --mc: 11px; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 76px; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); user-select: none; transition: transform .1s; }
+.cardjang-card b { font-size: 13px; line-height: 1.1; white-space: nowrap; }
+.cardjang-card small { font-size: 11px; line-height: 1.1; color: var(--muted); }
+.cardjang-card.can, .cardjang-card.alt { cursor: pointer; }
+.cardjang-card.can { border-color: rgba(242, 184, 75, .55); }
+.cardjang-card.sel { border-color: var(--accent); background: #2f2a1c; transform: translateY(-4px); }
+.cardjang-card.dim { opacity: .45; }
+.cardjang-card.new small { color: var(--accent); }
+.cardjang-card.pass { border-color: var(--bad); }
+.cardjang-card.pass small { color: var(--bad); font-weight: 700; }
+.cardjang-card.small { --mc: 6px; min-width: 0; padding: 4px 5px; gap: 2px; border-width: 1px; border-radius: 8px; }
+.cardjang-card.small b { font-size: 11px; white-space: normal; text-align: center; }
+.cardjang-card.small small { font-size: 10px; }
+.cardjang-card.out { opacity: .35; }
+.cardjang-mini { display: grid; grid-template-columns: repeat(5, var(--mc)); grid-auto-rows: var(--mc); gap: 1px; }
+.cardjang-mini i { background: #2a2f3a; border-radius: 2px; }
+.cardjang-mini i.o { background: var(--text); border-radius: 50%; }
+.cardjang-mini i.d { background: var(--accent); }
+
+/* 손패·상대 손패 */
+.cardjang-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
+.cardjang-hand > small, .cardjang-opp > small { color: var(--muted); }
+.cardjang-acts { justify-content: center; margin-top: 2px; }
+.cardjang-opp { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 4px 0; font-size: 13px; }
+.cardjang-backs { display: inline-flex; gap: 4px; }
+.cardjang-backs i { display: inline-block; width: 22px; height: 30px; border-radius: 5px; border: 1px solid #6d7fa8; background: repeating-linear-gradient(45deg, #3a4256 0 4px, #2c3242 4px 8px); }
+.cardjang-piles { color: var(--muted); }
+
+/* 카드 세기·낸 카드 */
+.cardjang-count { margin-top: 10px; }
+.cardjang-count summary { color: var(--muted); cursor: pointer; font-size: 14px; }
+.cardjang-all { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; justify-items: center; }
+.cardjang-played { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; font-size: 13px; }
+.cardjang-played > small { color: var(--muted); width: 2.6em; }
+.cardjang-chip { padding: 1px 7px; border-radius: 999px; background: #2a2f3a; border: 1px solid var(--line); }
+.cardjang-chip.pass { color: var(--muted); }
+.cardjang-shuffle { color: var(--muted); font-size: 12px; }
+.cardjang-none { color: var(--muted); }

@@ -1,0 +1,113 @@
+/* 눈치 윷놀이 전용 화면 */
+.yut-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+.yut-side { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 7px 10px; font-size: 14px; }
+.yut-side.active { border-color: var(--accent); }
+.yut-side b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yut-side small { grid-column: 2; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.yut-side .yut-status { color: var(--accent); min-height: 1em; }
+.yut-side .yut-stone.mini { grid-row: span 3; width: 18px; font-size: 0; }
+
+/* 윷가락: 배(평평한 면) = 밝은 나무, 등(둥근 면) = 진한 나무. 백도 가락은 배 쪽에 '백' 표시 */
+.yut-stick { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 62px; margin: 0 2px; border-radius: 9px / 14px; vertical-align: middle; box-shadow: 0 2px 3px rgba(0, 0, 0, .45); }
+.yut-stick.flat { background: linear-gradient(90deg, #d9bd86, #f0dcae 50%, #d9bd86); border: 1px solid #b89a62; }
+.yut-stick.round { background: linear-gradient(90deg, #5e3a1b, #a8703d 45%, #6b4320); border: 1px solid #4a2d14; }
+.yut-stick.round::after { content: ''; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 2px; transform: translateX(-50%); background: rgba(255, 255, 255, .14); border-radius: 1px; }
+.yut-stick.mark.round { outline: 2px dashed rgba(239, 107, 107, .6); outline-offset: 1px; }
+.yut-stick i { font-style: normal; font-weight: 800; font-size: 12px; line-height: 1; color: var(--bad); writing-mode: vertical-rl; }
+.yut-stick.small { width: 12px; height: 38px; margin: 0 1px; border-radius: 6px / 9px; }
+.yut-stick.small i { font-size: 9px; }
+.yut-stick.big { width: 26px; height: 88px; border-radius: 13px / 20px; }
+.yut-stick.big i { font-size: 15px; }
+
+/* 공개된 던지기 */
+.yut-roll { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "sticks res" "move move"; gap: 4px 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--draw); border-radius: var(--r); padding: 8px 12px; margin: 6px 0; }
+.yut-roll.mine { border-left-color: var(--accent); }
+.yut-roll-sticks { grid-area: sticks; display: flex; align-items: center; gap: 2px; }
+.yut-who { font-size: 11.5px; color: var(--muted); margin: 0 2px 0 6px; }
+.yut-who:first-child { margin-left: 0; }
+.yut-roll-res { grid-area: res; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.yut-roll-res small { width: 100%; color: var(--muted); font-size: 12px; }
+.yut-roll-res b { font-size: 26px; line-height: 1.1; color: var(--accent); }
+.yut-roll.opp .yut-roll-res b { color: var(--text); }
+.yut-roll-res span { font-size: 14px; color: var(--muted); }
+.yut-roll-move { grid-area: move; font-size: 14px; }
+
+/* 면 고르기 */
+.yut-pick { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin: 6px 0; }
+.yut-pick-sticks { display: flex; justify-content: center; gap: 14px; }
+.yut-stick-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 96px; padding: 10px 12px 8px; background: #2b303c; }
+.yut-stick-btn small { color: var(--muted); font-size: 12px; }
+.yut-stick-btn b { font-size: 17px; }
+.yut-odds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.yut-odd { display: flex; flex-direction: column; align-items: center; background: #12141a; border: 1px solid var(--line); border-radius: 8px; padding: 4px 2px; }
+.yut-odd small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.yut-odd b { font-size: 15px; }
+.yut-odd.extra b { color: var(--good); }
+.yut-odd.back b { color: var(--bad); }
+.yut-pick .hint { margin: 8px 0 0; font-size: 13px; }
+.yut-pick .big { margin-top: 8px; }
+.yut-pick.done { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.yut-pick.done b { color: var(--text); }
+
+/* 판 */
+.yut-board { width: min(340px, 88vw); margin: 6px auto 8px; }
+.yut-field { position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+.yut-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yut-lines rect, .yut-lines line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .5; vector-effect: non-scaling-stroke; }
+.yut-lines .yut-arrow { fill: var(--accent); opacity: .85; }
+
+.yut-pt { position: absolute; width: 11%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.yut-pt.big { width: 13%; }
+.yut-pt[role="button"] { cursor: pointer; }
+.yut-dot { display: block; width: 30%; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--muted); opacity: .8; }
+.yut-pt.big .yut-dot { width: 46%; background: transparent; border: 2px solid var(--muted); opacity: .9; }
+.yut-home { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid var(--accent); font-size: 8.5px; line-height: 1.05; text-align: center; color: var(--accent); background: var(--bg); }
+
+.yut-stone { display: inline-flex; align-items: center; justify-content: center; width: 84%; aspect-ratio: 1 / 1; border-radius: 50%; font-size: 11px; font-weight: 800; box-shadow: 0 2px 4px rgba(0, 0, 0, .45); }
+.yut-stone.me { background: var(--accent); color: var(--accent-text); }
+.yut-stone.opp { background: var(--text); color: var(--bg); }
+
+/* 누를 수 있는 도착 칸 · 고를 수 있는 말 · 고른 말 */
+.yut-pt.can { z-index: 1; }
+.yut-pt.can .yut-dot { width: 46%; background: transparent; border: 3px solid var(--accent); opacity: 1; animation: yut-blink .9s ease-in-out infinite alternate; }
+.yut-pt.can .yut-stone { outline: 3px solid var(--accent); outline-offset: 2px; animation: yut-blink .9s ease-in-out infinite alternate; }
+.yut-pt.can .yut-stone.opp { outline-color: var(--bad); }
+.yut-pt.pick .yut-stone { outline: 2px solid var(--accent); outline-offset: 3px; }
+.yut-pt.sel .yut-stone { outline: 3px solid var(--text); outline-offset: 3px; transform: scale(1.08); }
+@keyframes yut-blink { from { opacity: .65; } to { opacity: 1; } }
+/* 방금 옮긴 곳 */
+.yut-pt.last .yut-stone { box-shadow: 0 0 0 3px var(--draw), 0 2px 4px rgba(0, 0, 0, .45); }
+.yut-pt.last-me .yut-stone { box-shadow: 0 0 0 2px var(--muted), 0 2px 4px rgba(0, 0, 0, .45); }
+
+/* 판 아래 대기·난 말 */
+.yut-trays { display: grid; gap: 4px; margin-top: 6px; }
+.yut-tray { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); min-height: 30px; }
+.yut-tray-label { width: 58px; flex: none; }
+.yut-wait { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 16px; border: 2px solid transparent; }
+.yut-wait .yut-stone { width: 22px; font-size: 11px; }
+.yut-wait[role="button"] { cursor: pointer; }
+.yut-wait.pick { border-color: var(--accent); }
+.yut-wait.sel { border-color: var(--text); background: #2b303c; }
+.yut-wait.back { border-color: var(--bad); border-style: dashed; }
+.yut-none { font-size: 12px; opacity: .7; }
+.yut-outs { margin-left: auto; white-space: nowrap; }
+.yut-outs b { color: var(--text); }
+.yut-goal { display: inline-block; margin-left: 6px; padding: 3px 8px; border-radius: 12px; border: 2px solid var(--accent); color: var(--accent); font-weight: 700; cursor: pointer; animation: yut-blink .9s ease-in-out infinite alternate; }
+
+/* 말 고르기 버튼 */
+.yut-moves .actions { justify-content: center; }
+.yut-moves .big { margin-top: 8px; }
+
+/* 판 읽는 법 · 기록 */
+.yut-help { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.yut-help summary { cursor: pointer; }
+.yut-help p { margin: 6px 0; }
+.yut-log-title { display: block; color: var(--muted); font-size: 14px; font-weight: 500; }
+.yut-log ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13.5px; }
+.yut-log li { display: flex; gap: 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px solid var(--line); }
+.yut-log li b { flex: none; width: 30px; text-align: center; }
+.yut-log li.mine b { color: var(--accent); }
+.yut-log-n { flex: none; width: 26px; color: var(--muted); font-size: 12px; text-align: right; }
+.yut-log li span:last-child { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { .yut-pt.can .yut-dot, .yut-pt.can .yut-stone, .yut-goal { animation: none; } }
