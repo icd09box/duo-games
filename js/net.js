@@ -32,8 +32,8 @@ export function clearHostSave(storage = globalThis.localStorage) { try { storage
 
 /** 방장: 자리 0. 연결은 토큰으로 자리에 묶는다 */
 export class HostSession {
-  constructor({ name, code = null, restore = null, onRoom, onError, onReady, onStatus, onGotoAsk, storage = globalThis.localStorage }) {
-    this.name = name; this.storage = storage;
+  constructor({ name, code = null, restore = null, onRoom, onChat, onError, onReady, onStatus, onGotoAsk, storage = globalThis.localStorage }) {
+    this.name = name; this.storage = storage; this.onChat = onChat || (() => {});
     this.code = restore ? restore.code : (code || makeCode());
     this.onGotoAsk = onGotoAsk || (() => {});
     this.restoring = !!restore;
@@ -79,6 +79,7 @@ export class HostSession {
         this.conns.set(token, conn);
         conn.send({ t: 'joined', seat, token });
         conn.send(this.room.viewFor(seat));
+        conn.send(this.room.chatMsg());   // 다시 들어와도 지난 대화가 보이게
       } else if (msg.t === 'act' && token) {
         const seat = this.seatOf(token); if (seat < 0) return;
         let r; try { r = this.room.act(seat, msg.a); } catch { r = { ok: false, error: '잘못된 요청' }; }
@@ -96,7 +97,7 @@ export class HostSession {
   }
   deliver(seat, msg) {
     if (this.destroyed) return;
-    if (seat === 0) { this.onRoom && this.onRoom(msg); return; }
+    if (seat === 0) { if (msg.t === 'chat') this.onChat(msg.items); else if (this.onRoom) this.onRoom(msg); return; }
     const s = this.room.seats[seat], c = s && this.conns.get(s.token);
     if (c && c.open) { try { c.send(msg); } catch {} }
   }
@@ -116,8 +117,8 @@ export class HostSession {
 
 /** 참가자: 연결이 끊기면 같은 토큰으로 자동 재접속 */
 export class ClientSession {
-  constructor({ code, name, token, tries = 2, onRoom, onError, onJoined, onStatus, onVersion, onClosed, onGoto }) {
-    this.tries = tries; this.onGoto = onGoto || (() => {});
+  constructor({ code, name, token, tries = 2, onRoom, onChat, onError, onJoined, onStatus, onVersion, onClosed, onGoto }) {
+    this.tries = tries; this.onGoto = onGoto || (() => {}); this.onChat = onChat || (() => {});
     this.code = code.toUpperCase().trim(); this.name = name; this.token = token || makeToken();
     this.onRoom = onRoom; this.onError = onError || (() => {}); this.onJoined = onJoined; this.onStatus = onStatus || (() => {});
     this.onVersion = onVersion; this.onClosed = onClosed || (() => {});
@@ -153,6 +154,7 @@ export class ClientSession {
       if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'joined') { this.token = msg.token; this.attempt = 1; this.everJoined = true; this.lostAt = 0; this.onStatus('ok'); this.onJoined && this.onJoined(msg); }
       else if (msg.t === 'room') this.onRoom(msg);
+      else if (msg.t === 'chat') this.onChat(msg.items);
       else if (msg.t === 'closed') this.close('방장이 나가서 방이 닫혔어요.');
       else if (msg.t === 'denied') this.close(msg.msg);
       else if (msg.t === 'error') this.onError(msg.msg);

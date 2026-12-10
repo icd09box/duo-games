@@ -7,6 +7,7 @@ import { goTo, takeHandoff } from '../handoff.js';
 import { ORIGINS, originLong, originTitle, originSeason, SHOWS, showKey, showShort } from '../games/origins.js';
 import { splitColumns, WIDE_QUERY } from './layout.js';
 import { NAME_MAX } from '../room.js';
+import { sfx, soundOn, setSound } from './sound.js';
 // 컴퓨터 상대(js/bot.js + js/bots/ 43개 파일)는 처음 화면을 늦추지 않게 필요할 때 불러온다(쉬는 틈에 미리 받아 둠)
 const LEVELS = { easy: '쉬움', normal: '보통' };
 let botMod = null;
@@ -16,7 +17,7 @@ const $ = id => document.getElementById(id);
 let session = null, mode = null, room = null, local = {}, localKey = '';
 
 // ---------- 공용 ----------
-function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id); document.body.dataset.screen = id; window.scrollTo(0, 0); }
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id); document.body.dataset.screen = id; window.scrollTo(0, 0); chatShowBtn(); }
 // 게임 아이콘: 그림(img/games/<id>.webp), 못 불러오면 원래 이모지
 const gameIcon = (g, cls = 'gi') => `<img class="${cls}" src="img/games/${g.id}.webp" alt="" width="64" height="64" loading="lazy" data-emoji="${esc(g.icon)}">`;
 document.addEventListener('error', e => { const t = e.target; if (t instanceof HTMLImageElement && t.dataset.emoji) { const s = document.createElement('span'); s.className = t.className + ' gi-emoji'; s.textContent = t.dataset.emoji; t.replaceWith(s); } }, true);
@@ -68,12 +69,13 @@ function myName() {
 }
 const handlers = {
   onRoom: m => onRoom(m),
+  onChat: items => onChat(items),
   onError: e => toast(e),
   onStatus: setNet,
 };
 function startHost(restore = null, code = null) {
   const name = restore ? restore.name : myName() || '방장';
-  mode = 'host'; local = {};
+  mode = 'host'; local = {}; chatReset(true);
   session = new HostSession({ name, code, restore, ...handlers, onGotoAsk: app => goSite(app), onReady: c => { $('roomCode').textContent = c; drawInvite(c); } });
   $('roomCode').textContent = session.code;
 }
@@ -102,7 +104,7 @@ document.addEventListener('click', e => {
 function join(opts = {}) {
   const code = $('code').value.trim().toUpperCase(), name = myName() || '손님';
   if (code.length < 4) return toast('방 코드를 넣어 주세요.');
-  mode = 'client'; local = {};
+  mode = 'client'; local = {}; chatReset(false);
   const key = 'duo-join-' + code;
   session = new ClientSession({
     code, name, token: sessionStorage.getItem(key) || undefined, tries: opts.tries || 2, ...handlers,
@@ -138,6 +140,7 @@ function leave(destroy = true) {
   clearAuto();
   if (destroy && session) session.destroy();
   session = null; room = null; mode = null; setNet('');
+  chatReset(true);
   show('home');
 }
 $('leaveBtn').addEventListener('click', () => leave());
@@ -166,9 +169,22 @@ function onRoom(m) {
   const prev = room; room = m;
   const key = `${m.gameId}|${m.phase === 'lobby' ? 'lobby' : 'game'}|${m.score.join(':')}|${m.phase === 'over'}`;
   if (key !== localKey) { localKey = key; local = {}; clearAuto(); }
+  roomSound(prev, m);
   if (m.phase === 'lobby') return renderLobby(m);
   renderGame(m, prev);
 }
+function roomSound(prev, m) {
+  if (!prev) return;
+  if (m.players.length > prev.players.length) return sfx('join');
+  if (m.phase === 'playing' && prev.phase !== 'playing') return sfx('start');
+  if (m.phase === 'over' && prev.phase === 'playing') return sfx(m.result.winner === m.seat ? 'win' : m.result.winner === -1 ? 'draw' : 'lose');
+  if (m.phase !== 'playing' || prev.phase !== 'playing' || m.gameId !== prev.gameId) return;
+  if (myTurnOf(m) && !myTurnOf(prev)) sfx('turn');
+  else if (JSON.stringify(m.game) !== JSON.stringify(prev.game)) sfx('move');   // 연결 상태만 바뀐 건 소리 없이
+}
+const drawSoundBtn = () => { $('soundBtn').textContent = soundOn() ? '🔊' : '🔇'; $('soundBtn').title = soundOn() ? '소리 끄기' : '소리 켜기'; };
+drawSoundBtn();
+$('soundBtn').addEventListener('click', () => { setSound(!soundOn()); drawSoundBtn(); });
 const names = m => ({ me: m.players[m.seat]?.name || '나', opp: m.players[1 - m.seat]?.name || '상대', oppOn: !!m.players[1 - m.seat]?.connected });
 
 let pickedShown = null;
@@ -289,6 +305,62 @@ function tickCountdowns() {
   }
 }
 setInterval(tickCountdowns, 250);
+
+// ---------- 채팅: 사람끼리 할 때만(대기방·게임·결과). 상대 말은 창이 닫혀 있어도 말풍선으로 잠깐 보인다 ----------
+const QUICK = ['ㅋㅋㅋ', '진짜?', '뻥이지?', '믿어 봐', '고민되네', '😏', '🤔', '😱'];
+let chatItems = [], chatLast = 0, chatPrimed = true, chatUnread = 0;
+$('chatQuick').innerHTML = QUICK.map(q => `<button type="button" data-quick="${esc(q)}">${esc(q)}</button>`).join('');
+const chatIsOpen = () => !$('chatPanel').classList.contains('hidden');
+function chatShowBtn() {
+  const on = !!session && mode !== 'cpu' && document.body.dataset.screen !== 'home';
+  $('chatBtn').classList.toggle('hidden', !on);
+  if (!on) $('chatPanel').classList.add('hidden');
+}
+/** primed: 지금까지 온 게 없다고 보고 다음부터 새 말로 친다. 참가자는 들어가자마자 오는 지난 대화를 새 말로 치지 않게 false로 시작 */
+function chatReset(primed) { chatItems = []; chatLast = 0; chatPrimed = primed; chatUnread = 0; $('chatList').innerHTML = ''; $('chatPops').innerHTML = ''; drawBadge(); }
+function drawBadge() { $('chatBadge').textContent = chatUnread > 9 ? '9+' : String(chatUnread); $('chatBadge').classList.toggle('hidden', !chatUnread); }
+function onChat(items) {
+  if (!Array.isArray(items)) return;
+  const me = room ? room.seat : mode === 'host' ? 0 : 1;
+  const fresh = chatPrimed ? items.filter(x => x.id > chatLast) : [];
+  chatPrimed = true;
+  chatItems = items; chatLast = items.length ? items[items.length - 1].id : chatLast;
+  drawChat(me);
+  for (const x of fresh) {
+    if (x.seat === me) continue;
+    if (!chatIsOpen()) { chatUnread++; popChat(x); }
+    sfx('chat');
+    if (navigator.vibrate) navigator.vibrate(30);
+  }
+  drawBadge();
+}
+function drawChat(me) {
+  const list = $('chatList');
+  list.innerHTML = chatItems.length ? chatItems.map(x => `<div class="msg ${x.seat === me ? 'mine' : 'theirs'}">${x.seat === me ? '' : `<small>${esc(x.name)}</small>`}<span>${esc(x.text)}</span></div>`).join('') : '<p class="muted chat-empty">아직 대화가 없어요. 아래 빠른 말도 눌러 보세요.</p>';
+  list.scrollTop = list.scrollHeight;
+}
+function popChat(x) {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'chat-pop';
+  el.innerHTML = `<small>${esc(x.name)}</small><span>${esc(x.text)}</span>`;
+  el.addEventListener('click', () => openChat(true));
+  const box = $('chatPops');
+  box.appendChild(el);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => el.remove(), 4500);
+}
+function openChat(on) {
+  $('chatPanel').classList.toggle('hidden', !on);
+  if (!on) return;
+  chatUnread = 0; drawBadge(); $('chatPops').innerHTML = '';
+  drawChat(room ? room.seat : 0);
+  if (!matchMedia('(pointer: coarse)').matches) $('chatInput').focus();   // 폰은 키보드가 판을 가리니 누를 때만
+}
+$('chatBtn').addEventListener('click', () => openChat(!chatIsOpen()));
+$('chatClose').addEventListener('click', () => openChat(false));
+function sayChat(text) { if (session && text.trim()) session.dispatch({ type: 'chat', text }); }
+$('chatForm').addEventListener('submit', e => { e.preventDefault(); const t = $('chatInput').value; $('chatInput').value = ''; sayChat(t); });
+$('chatQuick').addEventListener('click', e => { const b = e.target.closest('[data-quick]'); if (b) sayChat(b.dataset.quick); });
 
 // 루미큐브에서 같이 넘어온 경우: 바로 방을 열거나 들어간다(모든 준비가 끝난 맨 끝에서)
 const handoff = takeHandoff('duo');

@@ -59,7 +59,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="top"><button id="homeBtn" class="brand" title="처음 화면으로"><img src="img/logo-64.png" alt="" width="28" height="28"><span class="logo wordmark" aria-label="1v1">1<i class="wm-v">v</i>1</span></button><span class="top-right"><span id="net" class="net"></span><button id="homeBtn2" class="home-btn" title="처음 화면으로">🏠 홈</button></span></header>
+<header class="top"><button id="homeBtn" class="brand" title="처음 화면으로"><img src="img/logo-64.png" alt="" width="28" height="28"><span class="logo wordmark" aria-label="1v1">1<i class="wm-v">v</i>1</span></button><span class="top-right"><span id="net" class="net"></span><button id="soundBtn" class="sound-btn" aria-label="소리">🔊</button><button id="chatBtn" class="chat-btn hidden" title="채팅" aria-label="채팅">💬<b id="chatBadge" class="chat-badge hidden"></b></button><button id="homeBtn2" class="home-btn" title="처음 화면으로">🏠 홈</button></span></header>
 
 <main>
   <!-- 처음 화면 -->
@@ -138,6 +138,13 @@
 
 <div id="modal" class="modal hidden"><div class="modal-box"><h3 id="modalTitle"></h3><div id="modalBody"></div><button id="modalClose" class="primary">닫기</button></div></div>
 <div id="toast" class="toast hidden"></div>
+<div id="chatPops" class="chat-pops"></div>
+<div id="chatPanel" class="chat-panel hidden" role="dialog" aria-label="채팅">
+  <div class="chat-head"><b>💬 채팅</b><button id="chatClose" class="ghost" aria-label="닫기">✕</button></div>
+  <div id="chatList" class="chat-list"></div>
+  <div id="chatQuick" class="chat-quick"></div>
+  <form id="chatForm" class="chat-form"><input id="chatInput" maxlength="80" placeholder="메시지 (심리전은 말로도!)" autocomplete="off" enterkeyhint="send"><button class="primary">보내기</button></form>
+</div>
 <script type="module" src="js/ui/app.js"></script>
 </body>
 </html>

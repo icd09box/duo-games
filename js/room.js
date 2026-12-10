@@ -5,6 +5,7 @@ import { GAMES } from './games/index.js';
 const OK = { ok: true };
 const err = error => ({ ok: false, error });
 export const NAME_MAX = 10;
+export const CHAT_MAX = 80;
 
 export class Room {
   /** send(seat, msg): 그 자리에 화면 데이터를 보낸다 */
@@ -18,6 +19,9 @@ export class Room {
     this.score = [0, 0];      // 이 방에서 이긴 판 수
     this.first = 0;           // 다음 판 먼저 하는 자리(판마다 바뀜)
     this.onPersist = null;
+    this.chat = [];           // { id, seat, name, text, at } 최근 50개(저장은 안 함)
+    this.chatSeq = 0;
+    this.chatAt = {};         // 자리마다 마지막으로 보낸 시각
   }
   addHost(name) { this.seats = [{ name, token: 'host', connected: true }]; this.changed(); return 0; }
   /** 참가: 같은 토큰이면 그 자리로, 끊긴 자리는 같은 이름으로도 되찾는다. 자리가 없으면 -1 */
@@ -61,9 +65,23 @@ export class Room {
     this.phase = 'over'; this.result = res;
     if (res.winner === 0 || res.winner === 1) this.score[res.winner]++;
   }
+  /** 채팅: 대기방·게임 중·결과 어디서나. 자리마다 0.5초에 한 번, CHAT_MAX자까지. 판을 다시 그리지 않게 방 화면과 따로 보낸다 */
+  say(seat, text, now = Date.now()) {
+    const s = this.seats[seat];
+    text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX);
+    if (!s || !text) return err('보낼 내용이 없어요.');
+    if (now - (this.chatAt[seat] || 0) < 500) return err('너무 빨리 보내고 있어요.');
+    this.chatAt[seat] = now;
+    this.chat.push({ id: ++this.chatSeq, seat, name: s.name, text, at: now });
+    if (this.chat.length > 50) this.chat.shift();
+    this.seats.forEach((_, i) => this.send(i, this.chatMsg()));
+    return OK;
+  }
+  chatMsg() { return { t: 'chat', items: this.chat }; }
   /** 참가자·방장이 보낸 행동 하나 */
   act(seat, a) {
     if (!a || typeof a !== 'object' || typeof a.type !== 'string') return err('잘못된 요청');
+    if (a.type === 'chat') return this.say(seat, a.text);
     if (a.type === 'select') return this.select(seat, a.id);
     if (a.type === 'start') return this.start();
     if (a.type === 'lobby') return this.toLobby();

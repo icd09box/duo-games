@@ -67,6 +67,28 @@ test('참가 → 게임 고르기·시작 → 서로 번갈아 두면 양쪽 화
   b.s.destroy(); h.s.destroy();
 });
 
+test('채팅: 양쪽에 같은 대화가 가고(판은 다시 안 그림), 다시 들어오면 지난 대화를 받고, 빈 말·연타는 막는다', async () => {
+  const hc = [], h = mkHost(); h.s.onChat = items => hc.push(items); await tick();
+  const bc = [], b = mkClient(h.s.code, '비'); b.s.onChat = items => bc.push(items); await tick(60);
+  assert.deepEqual(bc.at(-1), []);   // 들어가자마자 지난 대화(아직 없음)
+  const rooms = b.rooms.length;
+  b.s.dispatch({ type: 'chat', text: '  뻥이지?   진짜로 ' }); await tick();
+  assert.deepEqual(hc.at(-1).map(x => [x.seat, x.name, x.text]), [[1, '비', '뻥이지? 진짜로']]);
+  assert.deepEqual(bc.at(-1), hc.at(-1));
+  assert.equal(b.rooms.length, rooms);   // 채팅으로 방 화면을 다시 보내지 않는다
+  b.s.dispatch({ type: 'chat', text: '또' }); await tick();
+  assert.ok(b.errors.some(e => e.includes('너무 빨리')));
+  h.s.dispatch({ type: 'chat', text: '   ' });
+  assert.ok(h.errors.some(e => e.includes('보낼 내용')));
+  h.s.room.chatAt[0] = 0; h.s.dispatch({ type: 'chat', text: 'x'.repeat(200) }); await tick();
+  assert.equal(hc.at(-1).at(-1).text.length, 80);
+  const token = b.s.token; b.s.destroy(); await tick();
+  const cc = [], c = mkClient(h.s.code, '비', token); c.s.onChat = items => cc.push(items); await tick(60);   // 다시 들어오면
+  assert.equal(c.seat, 1);
+  assert.deepEqual(cc.at(-1).map(x => x.text.slice(0, 4)), ['뻥이지?', 'xxxx']);
+  c.s.destroy(); h.s.destroy();
+});
+
 test('보안: 토큰 host로 못 들어가고, 연결 하나로 자리 여럿 못 잡고, 셋째는 거절', async () => {
   const h = mkHost(); await tick();
   const x = rawConn(h.s.code); await tick();
