@@ -1,0 +1,31 @@
+/* 벽 쌓기 */
+.walls-board { --c: min(40px, 9.4vw); --g: min(10px, 2.4vw); --wall: #e6e0d1; display: grid; grid-template-columns: repeat(6, var(--c) var(--g)) var(--c); grid-template-rows: repeat(6, var(--c) var(--g)) var(--c); width: max-content; margin: 10px auto; background: #171a21; border: var(--g) solid var(--wall); border-radius: 6px; }
+.walls-cell { position: relative; display: flex; align-items: center; justify-content: center; background: #2c313d; border-radius: 4px; }
+.walls-cell.a-me { background: #4b3f22; }   /* 내 말만 있는 구역 */
+.walls-cell.a-op { background: #2c3858; }   /* 상대 말만 있는 구역 */
+.walls-cell.last { outline: 2px solid #8fa3c7; outline-offset: -2px; }
+.walls-cell.can { cursor: pointer; box-shadow: inset 0 0 0 2px rgba(242, 184, 75, .55); }
+.walls-cell.can:empty::after { content: ''; width: 24%; height: 24%; border-radius: 50%; background: var(--accent); opacity: .85; }
+.walls-cell.pick { cursor: pointer; }
+.walls-cell.pick .walls-pc { box-shadow: 0 0 0 3px rgba(242, 184, 75, .5); }
+.walls-cell.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+.walls-cell.dest { box-shadow: inset 0 0 0 3px var(--accent); }
+
+.walls-pc { width: 66%; height: 66%; border-radius: 50%; flex: none; }
+.walls-pc.me { background: var(--accent); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.walls-pc.op { background: #8fa3e0; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.walls-pc.vacated { background: transparent; border: 2px dashed rgba(242, 184, 75, .6); box-shadow: none; }
+.walls-pc.moved { outline: 2px solid #fff; outline-offset: 2px; }
+
+.walls-w, .walls-post { border-radius: 1px; }
+.walls-w.on, .walls-post.on { background: var(--wall); }
+.walls-w.last { background: var(--accent); }
+.walls-w.can { position: relative; z-index: 2; cursor: pointer; background: repeating-linear-gradient(45deg, var(--accent) 0 4px, rgba(242, 184, 75, .25) 4px 8px); }
+.walls-w.can::before { content: ''; position: absolute; inset: -8px; }   /* 얇은 벽 자리를 누르기 쉽게 */
+
+.walls-sides { justify-content: center; }
+.walls-legend { display: flex; justify-content: center; gap: 14px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.walls-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.walls-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+.walls-legend i.me { background: #4b3f22; border: 2px solid var(--accent); }
+.walls-legend i.op { background: #2c3858; border: 2px solid #8fa3e0; }

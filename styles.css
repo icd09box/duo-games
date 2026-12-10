@@ -38,6 +38,7 @@ button.big { width: 100%; padding: 14px; font-size: 17px; margin-top: 12px; }
 .join-row input { margin: 0; text-transform: uppercase; letter-spacing: 2px; }
 
 .game-list { display: grid; gap: 8px; }
+.group-title { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 10px 0 0; font-weight: 600; }
 .game-chip { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; }
 .game-chip b { display: block; }
 .game-chip small { color: var(--muted); }
@@ -68,9 +69,9 @@ button.big { width: 100%; padding: 14px; font-size: 17px; margin-top: 12px; }
 .game-head #rulesBtn { margin-left: auto; }
 .game-root { min-height: 200px; }
 .resign { display: block; margin: 24px auto 0; font-size: 14px; }
-.over { text-align: center; }
+.panel.over { text-align: center; }
 .over-text { font-size: 26px; font-weight: 700; }
-.over .actions { justify-content: center; }
+.panel.over .actions { justify-content: center; }
 
 /* 게임 화면 공용 */
 .scoreline { display: flex; align-items: baseline; justify-content: center; gap: 10px; font-size: 15px; margin: 4px 0; }
@@ -117,9 +118,10 @@ button.big { width: 100%; padding: 14px; font-size: 17px; margin-top: 12px; }
 .card .q { font-size: .8em; }
 
 /* 지난 판 */
-.last { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--draw); border-radius: var(--r); padding: 8px 12px; margin: 8px 0; font-size: 14px; }
-.last.good { border-left-color: var(--good); }
-.last.bad { border-left-color: var(--bad); }
+/* 지난 판 결과 띠: 게임 화면에서 'last'를 '마지막 수' 표시로도 쓰므로 .last-body가 든 것만 */
+.last:has(> .last-body) { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--draw); border-radius: var(--r); padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+.last.good:has(> .last-body) { border-left-color: var(--good); }
+.last.bad:has(> .last-body) { border-left-color: var(--bad); }
 .last-body { color: var(--muted); margin-top: 2px; }
 .last-body b { color: var(--text); }
 .history { margin-top: 16px; }

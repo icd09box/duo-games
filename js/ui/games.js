@@ -1,6 +1,14 @@
 // 게임별 화면. render(v, c) → HTML. c = { me(내 자리), meName, oppName, local(이 판 동안 유지되는 화면 상태) }
 // 버튼 규칙(app.js가 처리): data-send='행동 JSON' 바로 보냄 · data-local='{"키":값}' 화면 상태만 바꿈 · data-send-local='행동 JSON'에서 "$키"를 화면 상태 값으로 채워 보냄
 import { esc, tile, tileOf, card, scoreline, turnNote, betPanel, lastBanner, historyTable, resultWord, sendAttr, COLOR_KO } from './kit.js';
+import morris from './board/morris.js';
+import tiger from './board/tiger.js';
+import janggi12 from './board/janggi12.js';
+import walls from './board/walls.js';
+import blindomok from './board/blindomok.js';
+import bidomok from './board/bidomok.js';
+import rail from './board/rail.js';
+import link from './board/link.js';
 
 const localAttr = o => `data-local='${esc(JSON.stringify(o))}'`;
 const sendLocal = a => `data-send-local='${esc(JSON.stringify(a))}'`;
@@ -131,4 +139,4 @@ function cups(v, c) {
   return h;
 }
 
-export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups };
+export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link };

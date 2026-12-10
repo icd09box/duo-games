@@ -1,5 +1,5 @@
 // 화면 흐름: 처음(방 만들기·참가) → 대기방(게임 고르기) → 게임 → 결과(한 판 더·다른 게임)
-import { GAME_LIST, GAMES } from '../games/index.js';
+import { GROUPS, GAMES } from '../games/index.js';
 import { RENDER } from './games.js';
 import { esc } from './kit.js';
 import { HostSession, ClientSession, loadHostSave, clearHostSave } from '../net.js';
@@ -24,7 +24,7 @@ const savedName = localStorage.getItem('duo-name') || '';
 $('name').value = savedName;
 const params = new URLSearchParams(location.search);
 if (params.get('room')) $('code').value = params.get('room').toUpperCase();
-$('homeGames').innerHTML = GAME_LIST.map(g => `<button class="game-chip" data-rules="${g.id}"><span class="gi">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small></span></button>`).join('');
+$('homeGames').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-chip" data-rules="${g.id}"><span class="gi">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small></span></button>`).join('')).join('');
 document.addEventListener('click', e => { const b = e.target.closest('[data-rules]'); if (b) { const g = GAMES[b.dataset.rules]; modal(`${g.icon} ${g.title}`, rulesHtml(g)); } });
 
 function myName() {
@@ -67,6 +67,7 @@ $('resumeBtn').addEventListener('click', () => { const s = loadHostSave(); $('re
 $('resumeDrop').addEventListener('click', () => { clearHostSave(); $('resumeBox').classList.add('hidden'); });
 
 function leave(destroy = true) {
+  clearAuto();
   if (destroy && session) session.destroy();
   session = null; room = null; mode = null; setNet('');
   show('home');
@@ -92,7 +93,7 @@ $('shareBtn').addEventListener('click', async () => {
 function onRoom(m) {
   const prev = room; room = m;
   const key = `${m.gameId}|${m.phase === 'lobby' ? 'lobby' : 'game'}|${m.score.join(':')}|${m.phase === 'over'}`;
-  if (key !== localKey) { localKey = key; local = {}; }
+  if (key !== localKey) { localKey = key; local = {}; clearAuto(); }
   if (m.phase === 'lobby') return renderLobby(m);
   renderGame(m, prev);
 }
@@ -103,7 +104,7 @@ function renderLobby(m) {
   const n = names(m), hasOpp = m.players.length > 1;
   $('inviteBox').classList.toggle('hidden', mode !== 'host' || hasOpp);
   $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}">${hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…'}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">이 방 전적 ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
-  $('gameGrid').innerHTML = GAME_LIST.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><em>${esc(g.kind)}</em></button>`).join('');
+  $('gameGrid').innerHTML = GROUPS.map(gr => `<h3 class="group-title">${esc(gr.title)}</h3>` + gr.games.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><em>${esc(g.kind)}</em></button>`).join('')).join('');
   const g = m.gameId && GAMES[m.gameId];
   $('pickedBox').classList.toggle('hidden', !g);
   if (g) {
@@ -122,6 +123,7 @@ function renderGame(m, prev) {
   $('gTitle').textContent = `${g.icon} ${g.title}`;
   $('gRoom').textContent = `이 방 ${m.score[m.seat]} : ${m.score[1 - m.seat]}${n.oppOn ? '' : ' · 상대 연결 끊김'}`;
   $('gameRoot').innerHTML = m.game ? RENDER[m.gameId](m.game, { me: m.seat, meName: n.me, oppName: n.opp, local }) : '';
+  armAuto();
   const over = m.phase === 'over';
   $('overBox').classList.toggle('hidden', !over);
   $('resignBtn').classList.toggle('hidden', over);
@@ -130,6 +132,7 @@ function renderGame(m, prev) {
     $('overText').textContent = w === m.seat ? '🎉 이겼어요!' : w === -1 ? '🤝 비겼어요' : '😵 졌어요';
     let line = r.resigned != null ? (r.resigned === m.seat ? '내가 기권했어요.' : '상대가 기권했어요.') : r.score ? `${n.me} ${r.score[m.seat]} : ${r.score[1 - m.seat]} ${n.opp} (${r.unit})` : '';
     if (r.tiebreak) line += ` — ${r.tiebreakWhy} ${r.tiebreak[m.seat]} : ${r.tiebreak[1 - m.seat]}`;
+    if (r.reason) line += (line ? ' — ' : '') + r.reason;
     $('overScore').textContent = line;
   }
   // 내 차례가 새로 오면 진동
@@ -158,3 +161,28 @@ $('gameRoot').addEventListener('click', e => {
   send(a);
 });
 window.addEventListener('beforeunload', e => { if (room && room.phase === 'playing') { e.preventDefault(); e.returnValue = ''; } });
+
+// 시간이 되면 자동으로 보내기(외우기 시간 등): <span class="countdown" data-auto-send='{"type":"ready"}' data-after-ms="20000" data-auto-key="memo-1"></span>
+// 같은 키는 처음 보였을 때부터 한 번만 잰다. 시간이 됐을 때 그 요소가 화면에 없으면(단계가 이미 넘어감) 보내지 않는다. class="countdown"이면 남은 초를 적어 준다.
+const autoTimers = new Map();
+const autoKeyOf = el => localKey + '|' + (el.dataset.autoKey || el.dataset.autoSend);
+const autoEls = () => [...$('gameRoot').querySelectorAll('[data-auto-send]')];
+function armAuto() {
+  for (const el of autoEls()) {
+    const key = autoKeyOf(el);
+    if (autoTimers.has(key)) continue;
+    const ms = Math.min(Math.max(0, Number(el.dataset.afterMs) || 0), 10 * 60 * 1000);
+    let a; try { a = JSON.parse(el.dataset.autoSend); } catch { continue; }
+    const timer = setTimeout(() => { if (autoEls().some(e => autoKeyOf(e) === key)) send(a); }, ms);
+    autoTimers.set(key, { at: Date.now() + ms, timer });
+  }
+  tickCountdowns();
+}
+function clearAuto() { for (const t of autoTimers.values()) clearTimeout(t.timer); autoTimers.clear(); }
+function tickCountdowns() {
+  for (const el of autoEls()) {
+    const t = autoTimers.get(autoKeyOf(el));
+    if (t && el.classList.contains('countdown')) el.textContent = String(Math.max(0, Math.ceil((t.at - Date.now()) / 1000)));
+  }
+}
+setInterval(tickCountdowns, 250);

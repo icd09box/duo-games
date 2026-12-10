@@ -1,0 +1,41 @@
+/* 입찰 오목: 나무 바둑판(선 교차점에 돌), 제안된 세 칸 강조, 고를 수 있는 칸 점·고리 */
+.bidomok-board {
+  --cell: min(38px, 9.4vw);
+  --wood: #d9b26f; --wood-line: #6b4f22;
+  display: grid; grid-template-columns: repeat(9, var(--cell)); grid-template-rows: repeat(9, var(--cell));
+  width: max-content; margin: 10px auto; padding: 6px; border-radius: 10px;
+  background: var(--wood); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); border: 2px solid transparent;
+}
+.bidomok-board.bidomok-myturn { border-color: var(--accent); }
+
+.bidomok-cell { position: relative; display: flex; align-items: center; justify-content: center; user-select: none; }
+.bidomok-cell::before, .bidomok-cell::after { content: ''; position: absolute; background: var(--wood-line); pointer-events: none; }
+.bidomok-cell::before { left: 0; right: 0; top: 50%; height: 1px; }
+.bidomok-cell::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+.bidomok-l::before { left: 50%; }
+.bidomok-r::before { right: 50%; }
+.bidomok-t::after { top: 50%; }
+.bidomok-b::after { bottom: 50%; }
+.bidomok-star { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--wood-line); }
+
+.bidomok-stone { position: relative; z-index: 1; width: 86%; height: 86%; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.bidomok-mine { background: radial-gradient(circle at 35% 30%, #5b606b, #0c0d10 72%); }
+.bidomok-opp { background: radial-gradient(circle at 35% 30%, #ffffff, #d6d1c6 75%); }
+
+/* 제안된 세 칸: 판 위에 노란 칸 */
+.bidomok-prop { background: rgba(242, 184, 75, .45); border-radius: 6px; }
+/* 제안 중: 고른 끝 칸 · 반대쪽 끝 후보 · 그 사이 칸 */
+.bidomok-sel { background: rgba(242, 184, 75, .7); border-radius: 50%; cursor: pointer; }
+.bidomok-mid { background: rgba(242, 184, 75, .25); border-radius: 6px; }
+.bidomok-can, .bidomok-cand { cursor: pointer; }
+.bidomok-dot { position: relative; z-index: 1; width: 22%; height: 22%; border-radius: 50%; background: rgba(242, 184, 75, .75); box-shadow: 0 0 0 1px rgba(27, 20, 6, .35); }
+.bidomok-can:hover .bidomok-dot { width: 40%; height: 40%; }
+.bidomok-cand .bidomok-dot { width: 64%; height: 64%; background: transparent; border: 3px solid var(--accent); box-shadow: 0 0 0 1px rgba(27, 20, 6, .5); }
+
+/* 가장 최근 라운드에 놓인 돌 */
+.bidomok-recent .bidomok-stone::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: var(--bad); }
+/* 이긴 줄 */
+.bidomok-win .bidomok-stone { box-shadow: 0 0 0 3px var(--accent), 0 0 10px var(--accent); }
+
+.bidomok-key { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; }
+.bidomok-actions { justify-content: center; }

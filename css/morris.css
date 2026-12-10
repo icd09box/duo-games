@@ -1,0 +1,35 @@
+/* 모리스 전용 화면 */
+.morris-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+.morris-side { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; font-size: 14px; }
+.morris-side.active { border-color: var(--accent); }
+.morris-side b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.morris-side small { grid-column: 2; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.morris-side .morris-stone.mini { grid-row: span 2; width: 18px; }
+
+.morris-board { position: relative; width: min(340px, 88vw); aspect-ratio: 1 / 1; margin: 6px auto 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+.morris-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.morris-lines line { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .55; vector-effect: non-scaling-stroke; }
+
+.morris-pt { position: absolute; width: 12.5%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.morris-pt[role="button"] { cursor: pointer; }
+.morris-dot { display: block; width: 24%; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--muted); opacity: .75; }
+.morris-stone { display: block; width: 76%; aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: 0 2px 4px rgba(0, 0, 0, .45); }
+.morris-stone.me { background: var(--accent); }
+.morris-stone.opp { background: var(--text); }
+
+/* 누를 수 있는 빈 점(놓기·갈 곳) */
+.morris-pt.can .morris-dot { width: 42%; background: transparent; border: 3px solid var(--accent); opacity: 1; }
+/* 옮길 수 있는 내 말 · 고른 말 */
+.morris-pt.pick .morris-stone { outline: 2px solid var(--accent); outline-offset: 3px; }
+.morris-pt.sel .morris-stone { outline: 3px solid var(--text); outline-offset: 3px; transform: scale(1.06); }
+/* 떼어 낼 수 있는 상대 말 */
+.morris-pt.hit .morris-stone { outline: 3px solid var(--bad); outline-offset: 2px; animation: morris-blink .9s ease-in-out infinite alternate; }
+@keyframes morris-blink { from { outline-offset: 1px; } to { outline-offset: 5px; } }
+/* 한 줄에 든 말 */
+.morris-pt.mill .morris-stone { border: 3px solid rgba(0, 0, 0, .3); }
+/* 방금 둔 곳 · 방금 떼인 곳 */
+.morris-pt.last .morris-stone { box-shadow: 0 0 0 3px var(--draw), 0 2px 4px rgba(0, 0, 0, .45); }
+.morris-pt.last-me .morris-stone { box-shadow: 0 0 0 2px var(--muted), 0 2px 4px rgba(0, 0, 0, .45); }
+.morris-pt.gone .morris-dot { width: 30%; background: var(--bad); opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) { .morris-pt.hit .morris-stone { animation: none; } }

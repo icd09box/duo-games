@@ -1,0 +1,45 @@
+/* 기억 오목: 나무 바둑판(선 교차점에 돌), 회색 돌·방금 놓은 표시·엿보기 */
+.blindomok-board {
+  --cell: min(38px, 9.4vw);
+  --wood: #d9b26f; --wood-line: #6b4f22;
+  display: grid; grid-template-columns: repeat(9, var(--cell)); grid-template-rows: repeat(9, var(--cell));
+  width: max-content; margin: 10px auto; padding: 6px; border-radius: 10px;
+  background: var(--wood); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); border: 2px solid transparent;
+}
+.blindomok-board.blindomok-myturn { border-color: var(--accent); }
+.blindomok-board.blindomok-peek { background: #e3c487; }
+
+.blindomok-cell { position: relative; display: flex; align-items: center; justify-content: center; user-select: none; }
+.blindomok-cell::before, .blindomok-cell::after { content: ''; position: absolute; background: var(--wood-line); pointer-events: none; }
+.blindomok-cell::before { left: 0; right: 0; top: 50%; height: 1px; }
+.blindomok-cell::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+.blindomok-l::before { left: 50%; }
+.blindomok-r::before { right: 50%; }
+.blindomok-t::after { top: 50%; }
+.blindomok-b::after { bottom: 50%; }
+.blindomok-star { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--wood-line); }
+
+.blindomok-stone { position: relative; z-index: 1; width: 86%; height: 86%; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.blindomok-hidden { background: radial-gradient(circle at 35% 30%, #c3c7cf, #7b818c 72%); }
+.blindomok-mine { background: radial-gradient(circle at 35% 30%, #5b606b, #0c0d10 72%); }
+.blindomok-opp { background: radial-gradient(circle at 35% 30%, #ffffff, #d6d1c6 75%); }
+.blindomok-ghost { background: rgba(12, 13, 16, .35); box-shadow: none; outline: 2px dashed var(--accent); outline-offset: 1px; }
+
+/* 둘 수 있는 빈 칸: 작은 점 */
+.blindomok-can { cursor: pointer; }
+.blindomok-dot { position: relative; z-index: 1; width: 22%; height: 22%; border-radius: 50%; background: rgba(242, 184, 75, .75); box-shadow: 0 0 0 1px rgba(27, 20, 6, .35); }
+.blindomok-can:hover .blindomok-dot { width: 40%; height: 40%; }
+
+/* 방금 놓은 돌: 내 것은 노란 고리, 상대 것은 빨간 고리 */
+.blindomok-lastme .blindomok-stone::after, .blindomok-lastopp .blindomok-stone::after,
+.blindomok-key.blindomok-lastme::after, .blindomok-key.blindomok-lastopp::after {
+  content: ''; position: absolute; inset: 26%; border-radius: 50%; border: 2px solid var(--accent);
+}
+.blindomok-lastopp .blindomok-stone::after, .blindomok-key.blindomok-lastopp::after { border-color: var(--bad); }
+
+/* 이긴 줄 */
+.blindomok-win .blindomok-stone { box-shadow: 0 0 0 3px var(--accent), 0 0 10px var(--accent); }
+
+/* 범례 */
+.blindomok-key { position: relative; display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; }
+.blindomok-actions { justify-content: center; }

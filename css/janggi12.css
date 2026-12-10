@@ -1,0 +1,40 @@
+/* 열두 칸 장기 */
+.janggi12-wrap { --cs: min(80px, 22vw); display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0; }
+.janggi12-board { display: grid; grid-template-columns: repeat(3, var(--cs)); grid-auto-rows: var(--cs); gap: 3px; padding: 4px; background: var(--line); border-radius: 14px; }
+.janggi12-cell { position: relative; display: flex; align-items: center; justify-content: center; background: #2a2f3a; border-radius: 8px; }
+.janggi12-cell.far { background: #262d40; }   /* 상대 끝줄(위) */
+.janggi12-cell.home { background: #2f2b23; }  /* 내 끝줄(아래) */
+.janggi12-cell.last { box-shadow: inset 0 0 0 2px #6d7fa8; }
+.janggi12-cell.pick, .janggi12-cell.can { cursor: pointer; }
+.janggi12-cell.pick .janggi12-pc { box-shadow: 0 0 0 2px rgba(242, 184, 75, .45); }
+.janggi12-cell.sel { box-shadow: inset 0 0 0 3px var(--accent); }
+.janggi12-cell.sel .janggi12-pc { transform: translateY(-3px); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+.janggi12-cell.can::after { content: ''; position: absolute; width: 24%; height: 24%; border-radius: 50%; background: var(--accent); opacity: .9; pointer-events: none; }
+.janggi12-cell.can.cap::after { width: auto; height: auto; inset: 5%; border-radius: 22%; background: transparent; border: 3px solid var(--accent); }
+
+.janggi12-pc { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 82%; height: 82%; border-radius: 22%; font-weight: 800; font-size: calc(var(--cs) * .36); line-height: 1; user-select: none; flex: none; }
+.janggi12-pc b { position: relative; }
+.janggi12-pc.op b { transform: rotate(180deg); }   /* 말은 상대 쪽을 향하게 돌리되 글자는 바로 읽히게 */
+.janggi12-pc.me { background: #f3e5c0; color: #3a2a08; border: 2px solid var(--accent); }
+.janggi12-pc.op { background: #cdd6ec; color: #1d2740; border: 2px solid #6d7fa8; transform: rotate(180deg); }
+.janggi12-pc.wang { border-width: 3px; }
+.janggi12-pc.hu b { color: #b3261e; }
+.janggi12-pc.small { width: 42px; height: 42px; font-size: 19px; border-radius: 10px; }
+.janggi12-dot { position: absolute; width: 11%; height: 11%; border-radius: 50%; background: currentColor; opacity: .7; }
+.janggi12-dot.n { top: 5%; left: 44.5%; }
+.janggi12-dot.s { bottom: 5%; left: 44.5%; }
+.janggi12-dot.e { right: 5%; top: 44.5%; }
+.janggi12-dot.w { left: 5%; top: 44.5%; }
+.janggi12-dot.ne { top: 7%; right: 7%; }
+.janggi12-dot.nw { top: 7%; left: 7%; }
+.janggi12-dot.se { bottom: 7%; right: 7%; }
+.janggi12-dot.sw { bottom: 7%; left: 7%; }
+
+.janggi12-hand { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; flex-wrap: wrap; }
+.janggi12-hand > small { color: var(--muted); width: 3.2em; text-align: right; }
+.janggi12-hslot { position: relative; display: inline-flex; align-items: center; padding: 3px; border-radius: 12px; border: 2px solid transparent; }
+.janggi12-hslot.can { cursor: pointer; border-color: rgba(242, 184, 75, .45); }
+.janggi12-hslot.sel { border-color: var(--accent); background: #2f2a1c; }
+.janggi12-hslot em { position: absolute; right: -6px; bottom: -6px; font-style: normal; font-size: 12px; font-weight: 700; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 0 5px; }
+.janggi12-empty { color: var(--muted); font-size: 13px; }
+.janggi12-alert { text-align: center; color: var(--bad); font-weight: 700; margin: 4px 0 8px; font-size: 14px; }

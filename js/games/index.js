@@ -1,4 +1,4 @@
-// 게임 목록. 새 게임은 여기와 js/ui/games.js에 한 줄씩 더한다.
+// 게임 목록. 새 게임은 여기(GROUPS의 묶음)와 js/ui/games.js의 RENDER에 한 줄씩 더한다.
 import tiles from './tiles.js';
 import bid99 from './bid99.js';
 import tilebet from './tilebet.js';
@@ -7,6 +7,18 @@ import holdem from './holdem.js';
 import twoface from './twoface.js';
 import bigsmall from './bigsmall.js';
 import cups from './cups.js';
+import morris from './morris.js';
+import tiger from './tiger.js';
+import janggi12 from './janggi12.js';
+import walls from './walls.js';
+import blindomok from './blindomok.js';
+import bidomok from './bidomok.js';
+import rail from './rail.js';
+import link from './link.js';
 
-export const GAME_LIST = [tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups];
+export const GROUPS = [
+  { title: '카드·숫자 심리전', games: [tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups] },
+  { title: '판 위 전략', games: [morris, tiger, janggi12, walls, blindomok, bidomok, rail, link] },
+];
+export const GAME_LIST = GROUPS.flatMap(g => g.games);
 export const GAMES = Object.fromEntries(GAME_LIST.map(g => [g.id, g]));
