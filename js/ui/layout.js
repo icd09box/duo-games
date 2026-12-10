@@ -28,6 +28,12 @@ export const STAGE = {
   four: '.four-board',
   reversi: '.reversi-board',
   mancala: '.mancala-board',
+  baduk: '.baduk-board',
+  omok: '.omok-board',
+  ttt9: '.ttt9-board',
+  janggi: '.janggi-board',
+  liardice: '.liardice-board',
+  checkers: '.checkers-board',
 };
 export const SIDE = '.history, details, .last, .pyramid-found, .gyulhap-found';
 export const WIDE_QUERY = '(min-width: 900px), (min-width: 640px) and (orientation: landscape)';

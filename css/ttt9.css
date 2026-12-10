@@ -1,0 +1,43 @@
+/* 큰 틱택토: 큰 3×3 안에 작은 3×3 판. 둘 수 있는 판은 밝은 테두리, 나머지는 흐리게. 내 표시는 노랑, 상대는 파랑 */
+.ttt9-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+.ttt9-side { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; font-size: 14px; }
+.ttt9-side.active { border-color: var(--accent); }
+.ttt9-side b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ttt9-side small { color: var(--muted); white-space: nowrap; }
+
+.ttt9-board {
+  --c: min(36px, 8vw);   /* 폭 = 칸 9개 + 62px → 360px 폰에서 약 321px */
+  display: grid; grid-template-columns: repeat(3, max-content); gap: 4px;
+  width: max-content; margin: 8px auto; padding: 4px; border-radius: 12px;
+  background: var(--line); border: 2px solid transparent;
+}
+.ttt9-board.myturn { border-color: rgba(242, 184, 75, .5); }
+
+.ttt9-small {
+  position: relative; display: grid; grid-template-columns: repeat(3, var(--c)); grid-template-rows: repeat(3, var(--c));
+  gap: 2px; padding: 3px; border-radius: 8px; background: #2a2f3a; border: 2px solid transparent; transition: opacity .15s;
+}
+.ttt9-small.on { border-color: var(--accent); background: #332d1f; }
+.ttt9-small.off { opacity: .42; }
+.ttt9-small.full { background: #24272e; }
+.ttt9-small.win { border-color: var(--good); box-shadow: 0 0 0 2px var(--good); opacity: 1; }
+
+.ttt9-cell { position: relative; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 4px; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ttt9-cell.can { cursor: pointer; }
+.ttt9-cell.can::after { content: ''; width: 22%; height: 22%; border-radius: 50%; background: var(--accent); opacity: .55; }
+.ttt9-cell.can:hover::after { opacity: 1; }
+.ttt9-cell.last { box-shadow: inset 0 0 0 2px var(--text); }
+
+/* ✕·○: 글꼴 대신 선으로 그림 */
+.ttt9-mark { position: relative; display: block; width: 66%; height: 66%; color: var(--accent); }
+.ttt9-mark.opp { color: #7fa8ff; }
+.ttt9-mark.x::before, .ttt9-mark.x::after { content: ''; position: absolute; left: 50%; top: 0; width: 16%; height: 100%; margin-left: -8%; border-radius: 99px; background: currentColor; transform: rotate(45deg); }
+.ttt9-mark.x::after { transform: rotate(-45deg); }
+.ttt9-mark.o { border-radius: 50%; border: max(2px, calc(var(--c, 30px) * .1)) solid currentColor; }
+.ttt9-mark.mini { flex: none; width: 18px; height: 18px; }
+.ttt9-mark.mini.o { border: 3px solid currentColor; }
+
+/* 차지한 작은 판: 칸 위에 큰 표시 */
+.ttt9-cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(21, 23, 29, .62); pointer-events: none; }
+.ttt9-mark.big { width: 78%; height: 78%; }
+.ttt9-mark.big.o { border-width: max(5px, calc(var(--c, 30px) * .3)); }

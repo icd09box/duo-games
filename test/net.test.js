@@ -136,3 +136,18 @@ test('넘어온 참가자는 방장이 늦게 열려도 몇 번 더 찾아 들�
   assert.deepEqual(c.rooms.at(-1).players.map(p => p.name), ['방장', '비']);
   c.s.destroy(); h.s.destroy();
 });
+
+test('방장이 나가면(destroy) 참가자 연결이 끊겨도 방장 화면을 다시 그리거나 저장본을 다시 쓰지 않는다', async () => {
+  const storage = mem();
+  const h = mkHost(storage); await tick();
+  const b = mkClient(h.s.code, '비'); await tick(60);
+  h.s.dispatch({ type: 'select', id: 'cups' }); h.s.dispatch({ type: 'start' }); await tick();
+  assert.ok(loadHostSave(storage), '게임 중엔 저장본이 있다');
+  const before = h.rooms.length;
+  h.s.destroy(); await tick(60);
+  assert.equal(b.closed, '방장이 나가서 방이 닫혔어요.');
+  for (const c of h.s.conns.values()) c.close();   // 참가자 쪽이 끊기며 방장 쪽 'close'가 온다
+  await tick(60);
+  assert.equal(h.rooms.length, before, '나간 뒤에 방장 화면이 다시 그려지면 안 된다(그만하기를 두 번 눌러야 하던 원인)');
+  assert.equal(loadHostSave(storage), null, '나간 뒤 저장본이 되살아나면 안 된다');
+});

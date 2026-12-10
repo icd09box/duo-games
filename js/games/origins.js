@@ -40,6 +40,13 @@ export const ORIGINS = {
   four: { name: '사목', classic: '세운 판에 돌을 떨어뜨려 넷을 잇는 놀이' },
   reversi: { name: '리버시', classic: '사이에 낀 돌을 뒤집는 오래된 판 놀이' },
   mancala: { name: '만칼라', classic: '구멍마다 씨앗을 뿌려 옮기는 아주 오래된 놀이' },
+  // 6차: 고전 2인 놀이 더
+  omok: { name: '오목', classic: '바둑판에 다섯 알을 먼저 잇는 놀이' },
+  janggi: { name: '장기', classic: '궁을 잡는 우리 전통 판 놀이' },
+  baduk: { name: '바둑(9줄)', classic: '집을 더 많이 짓는 판 놀이를 작은 판으로 줄인 것' },
+  liardice: { name: '거짓말 주사위', classic: '컵 속 주사위 개수를 부르고 거짓말을 잡아내는 주사위 놀이' },
+  ttt9: { name: '큰 틱택토', classic: '틱택토 아홉 판을 겹쳐 놓은 종이 놀이' },
+  checkers: { name: '체커', classic: '대각선으로 뛰어넘어 잡는 서양 판 놀이' },
 };
 /** 카드에 쓰는 짧은 출처: "지니어스 2·4 · 흑과 백" / "고전 놀이 · 숫자 야구" */
 export const originShort = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? `고전 놀이 · ${o.name}` : `${o.show.replace('더 ', '')} ${o.seasons.replace('시즌', '')} · ${o.name}`; };
@@ -47,3 +54,14 @@ export const originShort = id => { const o = ORIGINS[id]; if (!o) return ''; ret
 export const originTitle = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? `방송 밖 고전 놀이 〈${o.name}〉` : `${o.show} ${o.seasons} 〈${o.name}〉`; };
 /** 규칙 창에 쓰는 긴 출처 */
 export const originLong = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? `출처: 방송 게임이 아니라 ${o.classic}예요. 둘이 하기 좋아서 넣었어요.` : `출처: ${o.show} ${o.seasons} ${o.when} 〈${o.name}〉을 참고해 2인용으로 다시 만든 게임이에요.`; };
+/** 장르(어느 방송 출신인지): 'gen' 더 지니어스 · 'dev' 데블스 플랜 · 'cls' 고전 놀이 */
+export const SHOWS = [
+  { key: 'gen', title: '더 지니어스', short: '지니어스' },
+  { key: 'dev', title: '데블스 플랜', short: '데블스 플랜' },
+  { key: 'cls', title: '고전 놀이', short: '고전' },
+];
+export const showKey = id => { const o = ORIGINS[id]; return !o || o.classic ? 'cls' : o.show === G ? 'gen' : 'dev'; };
+/** 카드 셋째 줄: "시즌2·4 · 흑과 백" / 고전 놀이는 어떤 놀이인지 */
+export const originSeason = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? '방송 밖 놀이' : `${o.seasons} · ${o.name}`; };
+/** 장르 태그 글자: 지니어스 / 데블스 플랜 / 고전 */
+export const showShort = id => SHOWS.find(s => s.key === showKey(id)).short;

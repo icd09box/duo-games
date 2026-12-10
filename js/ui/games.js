@@ -29,6 +29,12 @@ import dots from './board/dots.js';
 import four from './board/four.js';
 import reversi from './board/reversi.js';
 import mancala from './board/mancala.js';
+import baduk from './board/baduk.js';
+import omok from './board/omok.js';
+import ttt9 from './board/ttt9.js';
+import janggi from './board/janggi.js';
+import liardice from './board/liardice.js';
+import checkers from './board/checkers.js';
 
 const localAttr = o => `data-local='${esc(JSON.stringify(o))}'`;
 const sendLocal = a => `data-send-local='${esc(JSON.stringify(a))}'`;
@@ -159,4 +165,4 @@ function cups(v, c) {
   return h;
 }
 
-export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, samenum, hexagon, liar, truth, signal, maze, pyramid, gyulhap, pairs, sunmoon, quattro, laser, cardjang, yut, baseball, subs, dots, four, reversi, mancala };
+export const RENDER = { tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, samenum, hexagon, liar, truth, signal, maze, pyramid, gyulhap, pairs, sunmoon, quattro, laser, cardjang, yut, baseball, subs, dots, four, reversi, mancala, checkers, liardice, janggi, ttt9, omok, baduk };

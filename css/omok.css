@@ -1,0 +1,54 @@
+/* 오목: 15줄 나무 판(선 교차점에 돌), 고른 칸 반투명 돌, 흑 금지 ×, 마지막 수 빨간 점, 이긴 줄 노란 테두리 */
+.omok-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+.omok-side { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; font-size: 14px; }
+.omok-side.omok-active { border-color: var(--accent); }
+.omok-side b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.omok-side small { color: var(--muted); font-weight: 400; }
+.omok-color { color: var(--muted); font-weight: 700; }
+.omok-active .omok-color { color: var(--accent); }
+
+.omok-board { margin: 8px auto; width: max-content; max-width: 100%; }
+.omok-grid {
+  --cell: min(30px, 5.6vw);
+  --wood: #d9b26f; --wood-line: #6b4f22;
+  display: grid; grid-template-columns: repeat(15, var(--cell)); grid-template-rows: repeat(15, var(--cell));
+  width: max-content; padding: 5px; border-radius: 10px;
+  background: var(--wood); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); border: 2px solid transparent;
+}
+.omok-grid.omok-myturn { border-color: var(--accent); }
+
+.omok-cell { position: relative; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-tap-highlight-color: transparent; }
+.omok-cell::before, .omok-cell::after { content: ''; position: absolute; background: var(--wood-line); pointer-events: none; }
+.omok-cell::before { left: 0; right: 0; top: 50%; height: 1px; }
+.omok-cell::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+.omok-l::before { left: 50%; }
+.omok-r::before { right: 50%; }
+.omok-t::after { top: 50%; }
+.omok-b::after { bottom: 50%; }
+.omok-star { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--wood-line); }
+
+.omok-stone { position: relative; z-index: 1; display: block; width: 88%; aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.omok-black { background: radial-gradient(circle at 35% 30%, #5b606b, #0c0d10 72%); }
+.omok-white { background: radial-gradient(circle at 35% 30%, #ffffff, #d6d1c6 75%); }
+.omok-stone.omok-mini { flex: none; width: 20px; }
+
+/* 둘 수 있는 빈 칸: 옅은 점(마우스를 올리면 커짐), 고른 칸: 반투명 돌 + 점선 */
+.omok-can { cursor: pointer; }
+.omok-dot { position: relative; z-index: 1; width: 18%; aspect-ratio: 1 / 1; border-radius: 50%; background: rgba(242, 184, 75, .7); box-shadow: 0 0 0 1px rgba(27, 20, 6, .3); }
+.omok-can:hover .omok-dot { width: 38%; }
+.omok-pick { cursor: pointer; }
+.omok-ghost { opacity: .55; outline: 2px dashed var(--accent); outline-offset: 1px; }
+
+/* 흑 금지(3·3) 자리 */
+.omok-x { position: relative; z-index: 1; font-style: normal; font-weight: 800; font-size: calc(var(--cell) * .72); line-height: 1; color: #b3261e; }
+.omok-ban.omok-can .omok-x { opacity: .7; }
+
+/* 마지막 수 · 이긴 줄 */
+.omok-last .omok-stone::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: var(--bad); }
+.omok-win .omok-stone { box-shadow: 0 0 0 3px var(--accent), 0 0 10px var(--accent); }
+
+.omok-legend { text-align: center; color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.omok-key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+.omok-xkey { width: auto; height: auto; border-radius: 0; color: var(--bad); font-weight: 800; vertical-align: 0; }
+.omok-lastkey { background: var(--bad); }
+.omok-actions { justify-content: center; }

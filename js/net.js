@@ -87,11 +87,15 @@ export class HostSession {
       else if (msg.t === 'goto-ask' && token && this.seatOf(token) >= 0) this.onGotoAsk(String(msg.app || ''));
     });
     conn.on('close', () => {
+      // 방장이 이미 나갔으면(destroy) 무시: 여기서 room.disconnect가 화면을 다시 그리고 저장본을 되살리면
+      // '그만하기/나가기'를 두 번 눌러야 하고 홈에 '이어하기'가 남는다
+      if (this.destroyed) return;
       if (token && this.conns.get(token) === conn) { this.conns.delete(token); const seat = this.seatOf(token); if (seat >= 0) this.room.disconnect(seat); }
     });
     conn.on('error', () => {});
   }
   deliver(seat, msg) {
+    if (this.destroyed) return;
     if (seat === 0) { this.onRoom && this.onRoom(msg); return; }
     const s = this.room.seats[seat], c = s && this.conns.get(s.token);
     if (c && c.open) { try { c.send(msg); } catch {} }

@@ -35,12 +35,18 @@ import dots from './dots.js';
 import four from './four.js';
 import reversi from './reversi.js';
 import mancala from './mancala.js';
+import baduk from './baduk.js';
+import omok from './omok.js';
+import ttt9 from './ttt9.js';
+import janggi from './janggi.js';
+import liardice from './liardice.js';
+import checkers from './checkers.js';
 
 export const GROUPS = [
   { title: '카드·숫자 심리전', games: [tiles, bid99, tilebet, indian, holdem, twoface, bigsmall, cups, sunmoon, quattro] },
   { title: '판 위 전략', games: [morris, tiger, janggi12, walls, blindomok, bidomok, rail, link, laser, cardjang, yut] },
   { title: '추리·기억·계산', games: [liar, truth, signal, maze, samenum, hexagon, pyramid, gyulhap, pairs] },
-  { title: '고전 2인 놀이', games: [baseball, subs, dots, four, reversi, mancala] },
+  { title: '고전 2인 놀이', games: [baseball, subs, dots, four, reversi, mancala, omok, baduk, janggi, checkers, ttt9, liardice] },
 ];
 export const GAME_LIST = GROUPS.flatMap(g => g.games);
 export const GAMES = Object.fromEntries(GAME_LIST.map(g => [g.id, g]));

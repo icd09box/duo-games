@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15171d">
-<title>둘이 한 판</title>
+<title>1v1</title>
+<meta name="description" content="1v1 — 둘이 폰이나 컴퓨터로 같이 하는 두뇌 게임 42가지. 더 지니어스·데블스 플랜의 1:1 게임과 고전 놀이를 설치 없이 바로.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="1v1 — 둘이 하는 두뇌 게임">
+<meta property="og:description" content="방을 만들고 코드만 알려 주면 바로 1:1 두뇌 게임 42가지.">
+<meta property="og:image" content="https://icd09box.github.io/duo-games/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-32.png" sizes="32x32">
+<link rel="icon" href="img/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="css/morris.css">
 <link rel="stylesheet" href="css/tiger.css">
@@ -34,33 +43,42 @@
 <link rel="stylesheet" href="css/four.css">
 <link rel="stylesheet" href="css/reversi.css">
 <link rel="stylesheet" href="css/mancala.css">
+<link rel="stylesheet" href="css/baduk.css">
+<link rel="stylesheet" href="css/omok.css">
+<link rel="stylesheet" href="css/ttt9.css">
+<link rel="stylesheet" href="css/janggi.css">
+<link rel="stylesheet" href="css/liardice.css">
+<link rel="stylesheet" href="css/checkers.css">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="top"><span class="logo">둘이 한 판</span><span id="net" class="net"></span></header>
+<header class="top"><button id="homeBtn" class="brand" title="처음 화면으로"><img src="img/logo-64.png" alt="" width="28" height="28"><span class="logo wordmark" aria-label="1v1">1<i class="wm-v">v</i>1</span></button><span class="top-right"><span id="net" class="net"></span><button id="homeBtn2" class="home-btn" title="처음 화면으로">🏠 홈</button></span></header>
 
 <main>
   <!-- 처음 화면 -->
   <section id="home" class="screen">
    <div class="two-col home-cols">
     <div class="col-main">
-    <h1>둘이 한 판</h1>
-    <p class="muted">두 사람이 폰이나 컴퓨터로 같이 하는 머리싸움 게임 모음. 한 명이 방을 만들고, 다른 한 명이 코드로 들어오면 돼요.</p>
+    <div class="hero">
+      <img class="hero-logo" src="img/logo-256.png" alt="" width="88" height="88">
+      <div><h1 class="wordmark" aria-label="1v1">1<i class="wm-v">v</i>1</h1><p class="hero-sub">둘이 하는 두뇌 게임</p></div>
+    </div>
+    <p class="muted">두 사람이 폰이나 컴퓨터로 같이 하는 1:1 두뇌 게임 모음이에요. 한 명이 방을 만들고, 다른 한 명이 코드로 들어오면 돼요.</p>
     <div id="resumeBox" class="panel hidden">
       <b>하던 방이 있어요</b> <span id="resumeInfo" class="muted"></span>
       <div class="actions"><button id="resumeBtn" class="primary">이어서 하기</button><button id="resumeDrop">지우기</button></div>
     </div>
-    <div class="panel">
+    <div class="panel start-panel">
       <label>내 이름 <input id="name" maxlength="10" placeholder="예: 민지" autocomplete="nickname"></label>
       <button id="hostBtn" class="primary big">방 만들기</button>
       <div class="or">또는</div>
-      <div class="join-row"><input id="code" maxlength="6" placeholder="방 코드" autocapitalize="characters" autocomplete="off"><button id="joinBtn">들어가기</button></div>
+      <div class="join-row"><input id="code" maxlength="6" placeholder="방 코드" autocapitalize="characters" autocomplete="off" aria-label="방 코드"><button id="joinBtn" class="join-btn" aria-label="들어가기" title="들어가기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
     <p class="muted other-site">루미큐브도 있어요. 대기방에서 <b>루미큐브로 같이 가기</b>를 누르면 둘이 같이 넘어가요. <a href="../rummikub/">루미큐브 바로 열기</a></p>
     </div>
     <div class="col-list">
-    <h2>게임 <small class="muted">누르면 규칙과 출처</small></h2>
+    <div class="list-head"><h2>게임</h2><div class="show-filter" data-for="homeGames"></div><small class="muted">누르면 규칙과 출처</small></div>
     <div id="homeGames" class="game-list"></div>
     </div>
    </div>
@@ -87,7 +105,7 @@
     </div>
     </div>
     <div class="col-list">
-    <h2>게임 고르기 <small class="muted">둘 중 누구나 고를 수 있어요</small></h2>
+    <div class="list-head"><h2>게임 고르기</h2><div class="show-filter" data-for="gameGrid"></div><small class="muted">둘 중 누구나 고를 수 있어요</small></div>
     <div id="gameGrid" class="game-grid"></div>
     </div>
    </div>

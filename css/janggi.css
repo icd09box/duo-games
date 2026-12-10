@@ -1,0 +1,62 @@
+/* 장기: 나무 판 + 검은 선(궁성 대각선 포함), 팔각형 말(초 초록·한 빨강), 갈 곳 점, 마지막 수 파랑, 장군 받은 궁 빨강 */
+.janggi-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+.janggi-side { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; }
+.janggi-side.active { border-color: var(--accent); }
+.janggi-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.janggi-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.janggi-who small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.janggi-check { text-align: center; color: var(--bad); font-weight: 800; font-size: 18px; margin: 2px 0 6px; }
+
+.janggi-board {
+  --cs: min(42px, 9.4vw);   /* 폭 = 칸 9개 + 12px → 360px 폰에서 약 317px */
+  --wood: #d4ae70; --ink: #5a3e1b;
+  width: max-content; margin: 8px auto; padding: 4px; border-radius: 10px;
+  background: var(--wood); border: 2px solid transparent; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.janggi-board.myturn { border-color: var(--accent); }
+.janggi-grid { position: relative; display: grid; grid-template-columns: repeat(9, var(--cs)); grid-template-rows: repeat(10, var(--cs)); }
+.janggi-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.janggi-lines path { fill: none; stroke: var(--ink); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+
+.janggi-cell { position: relative; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-tap-highlight-color: transparent; }
+.janggi-cell.pick, .janggi-cell.can { cursor: pointer; }
+/* 움직일 수 있는 내 말: 옅은 고리, 고른 말: 진한 고리 */
+.janggi-cell.pick::before { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(242, 184, 75, .8); pointer-events: none; }
+.janggi-cell.sel::before { background: rgba(242, 184, 75, .45); box-shadow: 0 0 0 3px var(--accent); }
+/* 갈 곳: 점, 잡을 수 있는 곳: 고리 */
+.janggi-cell.can::after { content: ''; position: absolute; z-index: 2; width: 30%; height: 30%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(0, 0, 0, .4); pointer-events: none; }
+.janggi-cell.can.cap::after { width: auto; height: auto; inset: 0; background: transparent; border: 3px solid var(--accent); box-shadow: none; }
+/* 마지막 수: 떠난 자리 점선 동그라미, 도착한 말 파란 고리 */
+.janggi-cell.from::before { content: ''; position: absolute; width: 40%; height: 40%; border-radius: 50%; border: 2px dashed #2a64c8; pointer-events: none; }
+.janggi-cell.to::before { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 3px #2a64c8; pointer-events: none; }
+/* 장군 받은 궁 */
+.janggi-cell.check { background: radial-gradient(circle, rgba(239, 107, 107, .95) 0 46%, rgba(239, 107, 107, 0) 72%); }
+
+/* 말: 팔각형. 바깥 = 편 색 테두리, 안 = 밝은 면 */
+.janggi-pc {
+  --oct: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+  position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 80%; height: 80%; clip-path: var(--oct); background: var(--side);
+  font-weight: 800; line-height: 1; font-size: calc(var(--cs) * .44);
+}
+.janggi-pc::before { content: ''; position: absolute; inset: 2px; clip-path: var(--oct); background: #f7ecd3; }
+.janggi-pc b { position: relative; color: var(--side); }
+.janggi-pc.cho { --side: #17804c; }
+.janggi-pc.han { --side: #c62f2f; }
+.janggi-pc.lg { width: 94%; height: 94%; font-size: calc(var(--cs) * .5); }
+.janggi-pc.sm { width: 66%; height: 66%; font-size: calc(var(--cs) * .37); }
+.janggi-pc.ghost { opacity: .55; }
+.janggi-pc.mini { width: 26px; height: 26px; font-size: 14px; }
+
+/* 차림 고르기 */
+.janggi-setup { margin: 8px 0; }
+.janggi-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.janggi-opt { display: flex; justify-content: center; gap: 4px; padding: 8px 6px; }
+.janggi-opt.sel { border-color: var(--accent); background: #2f2a1c; }
+.janggi-acts { justify-content: center; }
+
+/* 잡은 말 */
+.janggi-caps { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.janggi-caprow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; }
+.janggi-caprow > small { color: var(--muted); width: 7em; flex: none; }
+.janggi-none { color: var(--muted); }
