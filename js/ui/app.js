@@ -1,0 +1,160 @@
+// 화면 흐름: 처음(방 만들기·참가) → 대기방(게임 고르기) → 게임 → 결과(한 판 더·다른 게임)
+import { GAME_LIST, GAMES } from '../games/index.js';
+import { RENDER } from './games.js';
+import { esc } from './kit.js';
+import { HostSession, ClientSession, loadHostSave, clearHostSave } from '../net.js';
+import { NAME_MAX } from '../room.js';
+
+const $ = id => document.getElementById(id);
+let session = null, mode = null, room = null, local = {}, localKey = '';
+
+// ---------- 공용 ----------
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id); window.scrollTo(0, 0); }
+let toastTimer = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2600); }
+function modal(title, html) { $('modalTitle').textContent = title; $('modalBody').innerHTML = html; $('modal').classList.remove('hidden'); }
+$('modalClose').addEventListener('click', () => $('modal').classList.add('hidden'));
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); });
+const rulesHtml = g => `<ol class="rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`;
+function setNet(state) { $('net').textContent = state === 'ok' ? '● 연결됨' : state === 'reconnecting' ? '● 다시 연결 중' : state === 'connecting' ? '● 연결 중' : ''; $('net').className = 'net ' + (state || ''); }
+const send = a => session && session.dispatch(a);
+
+// ---------- 처음 화면 ----------
+const savedName = localStorage.getItem('duo-name') || '';
+$('name').value = savedName;
+const params = new URLSearchParams(location.search);
+if (params.get('room')) $('code').value = params.get('room').toUpperCase();
+$('homeGames').innerHTML = GAME_LIST.map(g => `<button class="game-chip" data-rules="${g.id}"><span class="gi">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small></span></button>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-rules]'); if (b) { const g = GAMES[b.dataset.rules]; modal(`${g.icon} ${g.title}`, rulesHtml(g)); } });
+
+function myName() {
+  const n = $('name').value.trim().slice(0, NAME_MAX);
+  if (n) localStorage.setItem('duo-name', n);
+  return n;
+}
+const handlers = {
+  onRoom: m => onRoom(m),
+  onError: e => toast(e),
+  onStatus: setNet,
+};
+function startHost(restore = null) {
+  const name = restore ? restore.name : myName() || '방장';
+  mode = 'host'; local = {};
+  session = new HostSession({ name, restore, ...handlers, onReady: code => { $('roomCode').textContent = code; drawInvite(code); } });
+  $('roomCode').textContent = session.code;
+}
+$('hostBtn').addEventListener('click', () => startHost());
+function join() {
+  const code = $('code').value.trim().toUpperCase(), name = myName() || '손님';
+  if (code.length < 4) return toast('방 코드를 넣어 주세요.');
+  mode = 'client'; local = {};
+  const key = 'duo-join-' + code;
+  session = new ClientSession({
+    code, name, token: sessionStorage.getItem(key) || undefined, ...handlers,
+    onJoined: j => sessionStorage.setItem(key, j.token),
+    onClosed: msg => { leave(false); toast(msg); },
+    onVersion: () => toast('상대와 앱 버전이 달라요. 둘 다 새로고침해 주세요.'),
+  });
+  $('roomCode').textContent = code;
+  show('lobby'); $('players').innerHTML = '<p class="muted">방에 들어가는 중…</p>';
+}
+$('joinBtn').addEventListener('click', join);
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+
+const save = loadHostSave();
+if (save) { $('resumeBox').classList.remove('hidden'); $('resumeInfo').textContent = `방 ${save.code}${save.room.gameId ? ` · ${GAMES[save.room.gameId].title}` : ''}`; }
+$('resumeBtn').addEventListener('click', () => { const s = loadHostSave(); $('resumeBox').classList.add('hidden'); if (s) startHost(s); });
+$('resumeDrop').addEventListener('click', () => { clearHostSave(); $('resumeBox').classList.add('hidden'); });
+
+function leave(destroy = true) {
+  if (destroy && session) session.destroy();
+  session = null; room = null; mode = null; setNet('');
+  show('home');
+}
+$('leaveBtn').addEventListener('click', () => leave());
+$('exitBtn').addEventListener('click', () => { if (room && room.phase === 'playing' && !confirmLeave()) return; leave(); });
+function confirmLeave() { return window.confirm('게임 중이에요. 나가면 상대가 기다려야 해요. 나갈까요?'); }
+
+// ---------- 초대(링크·QR) ----------
+const inviteUrl = code => `${location.origin}${location.pathname}?room=${code}`;
+function drawInvite(code) {
+  const box = $('qr'); box.innerHTML = '';
+  if (typeof QRCode !== 'undefined') new QRCode(box, { text: inviteUrl(code), width: 128, height: 128 });
+}
+$('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(inviteUrl($('roomCode').textContent)); toast('링크를 복사했어요.'); } catch { toast(inviteUrl($('roomCode').textContent)); } });
+$('shareBtn').addEventListener('click', async () => {
+  const url = inviteUrl($('roomCode').textContent);
+  if (navigator.share) { try { await navigator.share({ title: '둘이 한 판', text: '같이 하자! 방 코드 ' + $('roomCode').textContent, url }); } catch {} }
+  else { try { await navigator.clipboard.writeText(url); toast('링크를 복사했어요.'); } catch { toast(url); } }
+});
+
+// ---------- 방 상태가 올 때마다 ----------
+function onRoom(m) {
+  const prev = room; room = m;
+  const key = `${m.gameId}|${m.phase === 'lobby' ? 'lobby' : 'game'}|${m.score.join(':')}|${m.phase === 'over'}`;
+  if (key !== localKey) { localKey = key; local = {}; }
+  if (m.phase === 'lobby') return renderLobby(m);
+  renderGame(m, prev);
+}
+const names = m => ({ me: m.players[m.seat]?.name || '나', opp: m.players[1 - m.seat]?.name || '상대', oppOn: !!m.players[1 - m.seat]?.connected });
+
+function renderLobby(m) {
+  show('lobby');
+  const n = names(m), hasOpp = m.players.length > 1;
+  $('inviteBox').classList.toggle('hidden', mode !== 'host' || hasOpp);
+  $('players').innerHTML = `<div class="p me">👤 ${esc(n.me)} <small>(나)</small></div><div class="p ${hasOpp ? '' : 'empty'}">${hasOpp ? `👤 ${esc(n.opp)}${n.oppOn ? '' : ' <small>끊김</small>'}` : '상대를 기다리는 중…'}</div>${m.score[0] + m.score[1] ? `<div class="p room-score">이 방 전적 ${m.score[m.seat]} : ${m.score[1 - m.seat]}</div>` : ''}`;
+  $('gameGrid').innerHTML = GAME_LIST.map(g => `<button class="game-card ${m.gameId === g.id ? 'picked' : ''}" data-pick="${g.id}"><span class="gi">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.tagline)}</small><em>${esc(g.kind)}</em></button>`).join('');
+  const g = m.gameId && GAMES[m.gameId];
+  $('pickedBox').classList.toggle('hidden', !g);
+  if (g) {
+    $('pickedTitle').textContent = `${g.icon} ${g.title}`;
+    $('pickedRules').innerHTML = g.rules.map(r => `<li>${esc(r)}</li>`).join('');
+    $('startBtn').disabled = !hasOpp;
+    $('startBtn').textContent = hasOpp ? '시작' : '상대가 들어오면 시작할 수 있어요';
+  }
+}
+$('gameGrid').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) send({ type: 'select', id: b.dataset.pick }); });
+$('startBtn').addEventListener('click', () => send({ type: 'start' }));
+
+function renderGame(m, prev) {
+  show('play');
+  const g = GAMES[m.gameId], n = names(m);
+  $('gTitle').textContent = `${g.icon} ${g.title}`;
+  $('gRoom').textContent = `이 방 ${m.score[m.seat]} : ${m.score[1 - m.seat]}${n.oppOn ? '' : ' · 상대 연결 끊김'}`;
+  $('gameRoot').innerHTML = m.game ? RENDER[m.gameId](m.game, { me: m.seat, meName: n.me, oppName: n.opp, local }) : '';
+  const over = m.phase === 'over';
+  $('overBox').classList.toggle('hidden', !over);
+  $('resignBtn').classList.toggle('hidden', over);
+  if (over) {
+    const r = m.result, w = r.winner;
+    $('overText').textContent = w === m.seat ? '🎉 이겼어요!' : w === -1 ? '🤝 비겼어요' : '😵 졌어요';
+    let line = r.resigned != null ? (r.resigned === m.seat ? '내가 기권했어요.' : '상대가 기권했어요.') : r.score ? `${n.me} ${r.score[m.seat]} : ${r.score[1 - m.seat]} ${n.opp} (${r.unit})` : '';
+    if (r.tiebreak) line += ` — ${r.tiebreakWhy} ${r.tiebreak[m.seat]} : ${r.tiebreak[1 - m.seat]}`;
+    $('overScore').textContent = line;
+  }
+  // 내 차례가 새로 오면 진동
+  if (prev && prev.phase === 'playing' && myTurnOf(m) && !myTurnOf(prev) && navigator.vibrate) navigator.vibrate(60);
+}
+const myTurnOf = m => !!(m.game && (m.game.myTurn || (m.game.bet && m.game.bet.myTurn) || (m.game.stage === 'pick' && m.game.myPick == null)));
+$('rulesBtn').addEventListener('click', () => { const g = room && GAMES[room.gameId]; if (g) modal(`${g.icon} ${g.title}`, rulesHtml(g)); });
+$('againBtn').addEventListener('click', () => send({ type: 'start' }));
+$('otherBtn').addEventListener('click', () => send({ type: 'lobby' }));
+$('resignBtn').addEventListener('click', () => { if (window.confirm('기권할까요? 이번 판은 상대가 이겨요.')) send({ type: 'resign' }); });
+
+// 게임 화면 버튼: data-send / data-local / data-send-local
+$('gameRoot').addEventListener('click', e => {
+  const el = e.target.closest('[data-send],[data-local],[data-send-local]');
+  if (!el || !room) return;
+  if (el.dataset.local) { Object.assign(local, JSON.parse(el.dataset.local)); return renderGame(room, null); }
+  if (el.dataset.send) return send(JSON.parse(el.dataset.send));
+  const a = JSON.parse(el.dataset.sendLocal);
+  for (const [k, v] of Object.entries(a)) {
+    if (typeof v === 'string' && v.startsWith('$')) {
+      const val = local[v.slice(1)];
+      if (val === undefined || val === null) return toast('먼저 골라 주세요.');
+      a[k] = val; delete local[v.slice(1)];
+    }
+  }
+  send(a);
+});
+window.addEventListener('beforeunload', e => { if (room && room.phase === 'playing') { e.preventDefault(); e.returnValue = ''; } });
