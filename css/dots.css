@@ -1,0 +1,30 @@
+/* 점과 상자 */
+.dots-board { --dots-me: var(--accent); --dots-opp: #5aa9e6; position: relative; width: min(340px, 88vw); aspect-ratio: 1 / 1; margin: 6px auto 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.dots-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* 가져간 상자: 주인 색 + 이름 첫 글자 */
+.dots-box.me { fill: var(--dots-me); fill-opacity: .26; }
+.dots-box.opp { fill: var(--dots-opp); fill-opacity: .26; }
+.dots-box.fresh { fill-opacity: .46; }
+.dots-mark { font-size: 7px; font-weight: 700; }
+.dots-mark.me { fill: var(--dots-me); }
+.dots-mark.opp { fill: var(--dots-opp); }
+
+/* 선 자리: 아직 빈 곳은 옅은 점선, 내 차례면 강조색 점선, 상자가 닫히는 자리는 초록 */
+.dots-free { stroke: var(--muted); stroke-width: .5; stroke-dasharray: 1.4 2; opacity: .35; }
+.dots-free.can { stroke: var(--accent); stroke-width: .8; opacity: .55; }
+.dots-free.take { stroke: var(--good); stroke-width: 1; opacity: .9; }
+.dots-line { stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; opacity: .85; }
+.dots-line.recent.me { stroke: var(--dots-me); opacity: 1; }
+.dots-line.recent.opp { stroke: var(--dots-opp); opacity: 1; }
+.dots-line.last { stroke-width: 2.4; }
+.dots-dot { fill: var(--text); }
+
+/* 누르는 자리: 선 가운데에 놓인 투명 마름모 */
+.dots-hit { position: absolute; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); cursor: pointer; }
+.dots-hit::before { content: ''; position: absolute; background: var(--accent); border-radius: 3px; opacity: 0; transition: opacity .1s; }
+.dots-hit.h::before { left: 4%; right: 4%; top: 50%; height: 9%; transform: translateY(-50%); }
+.dots-hit.v::before { top: 4%; bottom: 4%; left: 50%; width: 9%; transform: translateX(-50%); }
+.dots-hit.take::before { background: var(--good); }
+.dots-hit:active::before { opacity: .75; }
+@media (hover: hover) { .dots-hit:hover::before { opacity: .55; } }

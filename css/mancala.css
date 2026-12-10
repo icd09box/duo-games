@@ -1,0 +1,50 @@
+/* 만칼라: 나무 판, 구멍 2줄 × 6 + 양 끝 창고. 고를 수 있는 구멍 테두리, 마지막에 뿌린 길·미리보기 길 표시 */
+.mancala-board {
+  --pit: min(46px, 9.2vw); --pit-h: min(60px, 13.5vw); --store: min(52px, 10.4vw); --gap: min(6px, 1vw);
+  --wood: #8a5a2b; --hole: #5a3816; --seed: #f3d38a;
+  width: max-content; margin: 8px auto; padding: 6px 6px 4px; border-radius: 16px;
+  background: var(--wood); border: 2px solid transparent; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.mancala-board.mancala-myturn { border-color: var(--accent); }
+.mancala-grid {
+  display: grid; gap: var(--gap);
+  grid-template-columns: var(--store) repeat(6, var(--pit)) var(--store);
+  grid-template-rows: var(--pit-h) var(--pit-h);
+}
+
+.mancala-pit, .mancala-store {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--hole); border-radius: 999px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55);
+  color: #f6ead2; user-select: none; -webkit-tap-highlight-color: transparent; border: 2px solid transparent;
+}
+.mancala-store { border-radius: 22px; }
+.mancala-store small { font-size: 10.5px; line-height: 1.15; color: #d9c29b; text-align: center; }
+.mancala-store b { font-size: 20px; }
+.mancala-store.mancala-mine b { color: var(--accent); }
+.mancala-n { font-size: 15px; line-height: 1; }
+.mancala-theirs .mancala-n { color: #d9c29b; }
+
+/* 씨앗 점(최대 12개) */
+.mancala-seeds { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 80%; max-height: 22px; overflow: hidden; }
+.mancala-seeds i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--seed); box-shadow: 0 1px 0 rgba(0, 0, 0, .4); }
+
+/* 고를 수 있는 내 구멍 · 고른 구멍 */
+.mancala-can { cursor: pointer; border-color: var(--accent); }
+.mancala-can:hover { background: #6b4520; }
+.mancala-sel { cursor: pointer; border-color: var(--text); background: #6b4520; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 3px var(--accent); }
+
+/* 마지막에 뿌린 길: 시작 구멍 점선, 씨앗이 떨어진 칸 옅은 띠, 끝난 칸 진하게, 잡힌 칸 빨강 */
+.mancala-from { border-color: var(--draw); border-style: dashed; }
+.mancala-path { background: #6e4a22; }
+.mancala-end { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 2px var(--draw); }
+.mancala-cap { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 2px var(--bad); }
+
+/* 미리보기 길: +n 표시, 끝나는 칸 강조, 잡게 될 맞은편 구멍 빨강 */
+.mancala-pre { background: #7a5326; }
+.mancala-pre-end { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 3px var(--good); }
+.mancala-pre-cap { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 3px var(--bad); }
+.mancala-plus { position: absolute; top: -6px; right: -4px; padding: 0 4px; border-radius: 8px; background: var(--good); color: #0f2418; font-size: 11px; font-style: normal; font-weight: 700; line-height: 16px; }
+
+.mancala-legend { margin-top: 4px; text-align: center; font-size: 11.5px; color: #f1dfbd; opacity: .85; }
+.mancala-preview { text-align: center; margin: 6px 0 0; font-size: 14px; color: var(--good); }
+.mancala-actions { justify-content: center; }

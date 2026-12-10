@@ -1,0 +1,52 @@
+/* 숫자 야구: 판 = 두 사람의 부른 수 기록(두 칸), 판 밖 = 입력 칸 4개 + 숫자 버튼 + 메모 */
+.baseball-board { width: min(380px, 100%); margin: 6px auto 8px; }
+.baseball-cols { display: grid; grid-template-columns: 1fr 1fr; gap: min(8px, 2vw); }
+.baseball-col { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 6px 8px; }
+.baseball-col.mine { border-color: rgba(242, 184, 75, .55); }
+.baseball-col header { display: flex; flex-direction: column; align-items: center; gap: 1px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px dashed var(--line); text-align: center; }
+.baseball-col header b { font-size: 14px; }
+.baseball-col header small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.baseball-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
+.baseball-code.mine { color: var(--accent); }
+.baseball-code.open { color: var(--bad); }
+
+.baseball-rows { list-style: none; margin: 0; padding: 0; }
+.baseball-row { display: grid; grid-template-columns: 18px auto 1fr; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 6px; font-size: min(15px, 3.9vw); line-height: 1.45; }
+.baseball-row + .baseball-row { border-top: 1px solid rgba(255, 255, 255, .04); }
+.baseball-n { color: var(--muted); font-size: 11px; text-align: right; }
+.baseball-d { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+.baseball-r { text-align: right; white-space: nowrap; color: var(--muted); font-size: min(13.5px, 3.6vw); }
+.baseball-s { color: var(--good); }
+.baseball-b { color: var(--accent); }
+.baseball-row.baseball-last { background: rgba(143, 163, 199, .18); box-shadow: inset 3px 0 0 var(--draw); }
+.baseball-col.mine .baseball-row.baseball-last { background: rgba(242, 184, 75, .14); box-shadow: inset 3px 0 0 var(--accent); }
+.baseball-row.baseball-hit .baseball-r { color: var(--good); font-weight: 700; }
+.baseball-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 0; }
+
+/* 입력 */
+.baseball-pad { width: min(360px, 100%); margin: 8px auto 0; }
+.baseball-slots { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.baseball-slot { display: inline-flex; align-items: center; justify-content: center; width: min(52px, 13vw); height: min(58px, 14.5vw); border-radius: 10px; border: 2px solid var(--line); background: #12141a; font-size: min(30px, 7.5vw); font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.baseball-slot.baseball-next { border-color: var(--accent); }
+.baseball-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.baseball-key { padding: 0; height: min(46px, 11.5vw); font-size: 20px; font-weight: 700; }
+.baseball-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.baseball-edit button { padding: 8px; font-size: 14px; }
+.baseball-pad .big { margin-top: 8px; }
+/* 메모 표시: 없음 = 흐림·취소선, 있음 = 초록 테두리 */
+.baseball-key.baseball-m1, .baseball-memo-btn.baseball-m1 { opacity: .45; text-decoration: line-through; }
+.baseball-key.baseball-m2, .baseball-memo-btn.baseball-m2 { border-color: var(--good); color: var(--good); }
+
+/* 메모 */
+.baseball-memo { width: min(360px, 100%); margin: 12px auto 0; }
+.baseball-memo-title { font-size: 13px; color: var(--muted); margin-bottom: 4px; text-align: center; }
+.baseball-memo-title small { font-size: 12px; }
+.baseball-memo-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.baseball-memo-btn { display: flex; flex-direction: column; align-items: center; padding: 3px 0 2px; border-radius: 8px; line-height: 1.2; background: #12141a; }
+.baseball-memo-btn b { font-size: 16px; }
+.baseball-memo-btn small { font-size: 9.5px; color: var(--muted); text-decoration: none; }
+.baseball-memo-btn.baseball-m2 small { color: var(--good); }
+
+.baseball-help { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.baseball-help summary { cursor: pointer; }
+.baseball-help p { margin: 6px 0; }

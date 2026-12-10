@@ -1,0 +1,46 @@
+/* 리버시: 초록 판, 검은 돌·흰 돌, 둘 수 있는 칸 점, 마지막 수 빨간 점, 방금 뒤집힌 돌 옅은 고리 */
+.reversi-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+.reversi-side { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; font-size: 14px; }
+.reversi-side.reversi-active { border-color: var(--accent); }
+.reversi-side b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reversi-side small { color: var(--muted); font-weight: 400; }
+.reversi-count { font-size: 22px; font-weight: 700; }
+.reversi-active .reversi-count { color: var(--accent); }
+
+.reversi-board {
+  --cell: min(40px, 10.2vw);
+  --felt: #2f7d4f; --felt-line: #1d5634;
+  display: grid; grid-template-columns: repeat(8, var(--cell)); grid-template-rows: repeat(8, var(--cell));
+  gap: 1px; width: max-content; margin: 8px auto; padding: 4px; border-radius: 10px;
+  background: var(--felt-line); border: 2px solid transparent; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.reversi-board.reversi-myturn { border-color: var(--accent); }
+
+.reversi-cell { position: relative; display: flex; align-items: center; justify-content: center; background: var(--felt); user-select: none; -webkit-tap-highlight-color: transparent; }
+.reversi-cell:first-child { border-top-left-radius: 6px; }
+.reversi-cell:nth-child(8) { border-top-right-radius: 6px; }
+.reversi-cell:nth-child(57) { border-bottom-left-radius: 6px; }
+.reversi-cell:last-child { border-bottom-right-radius: 6px; }
+
+.reversi-stone { position: relative; display: block; width: 84%; aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.reversi-black { background: radial-gradient(circle at 35% 30%, #5b606b, #0c0d10 72%); }
+.reversi-white { background: radial-gradient(circle at 35% 30%, #ffffff, #d6d1c6 75%); }
+.reversi-stone.reversi-mini { flex: none; width: 20px; }
+
+/* 둘 수 있는 칸 */
+.reversi-can { cursor: pointer; }
+.reversi-dot { display: block; width: 30%; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--accent); opacity: .85; box-shadow: 0 0 0 2px rgba(27, 20, 6, .35); }
+.reversi-can:hover .reversi-dot { width: 44%; }
+
+/* 마지막 수 · 방금 뒤집힌 돌 */
+.reversi-last .reversi-stone::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: var(--bad); }
+.reversi-flip .reversi-stone { box-shadow: 0 0 0 2px var(--accent), 0 1px 2px rgba(0, 0, 0, .5); animation: reversi-turn .45s ease-out; }
+@keyframes reversi-turn { from { transform: scaleX(.15); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .reversi-flip .reversi-stone { animation: none; } }
+
+.reversi-pass { text-align: center; margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px dashed var(--draw); color: var(--draw); font-size: 14px; }
+
+/* 범례 */
+.reversi-key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+.reversi-dotkey { background: var(--accent); }
+.reversi-lastkey { background: var(--bad); }

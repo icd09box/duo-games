@@ -33,10 +33,17 @@ export const ORIGINS = {
   yut: { show: G, seasons: '시즌1·4', name: '전략 윷놀이', when: '데스매치' },
   sunmoon: { show: G, seasons: '시즌2', name: '해, 달, 별', when: '데스매치' },
   quattro: { show: G, seasons: '시즌2·4', name: '콰트로', when: '데스매치·결승' },
+  // 5차: 방송 게임이 아닌 고전 2인 놀이(classic: 어떤 놀이인지 한 줄)
+  baseball: { name: '숫자 야구', classic: '종이와 연필로 하던 숫자 맞히기 놀이' },
+  subs: { name: '배 찾기', classic: '모눈종이에 배를 숨기고 좌표를 불러 찾던 종이 놀이' },
+  dots: { name: '점과 상자', classic: '점을 이어 상자를 만드는 종이 놀이' },
+  four: { name: '사목', classic: '세운 판에 돌을 떨어뜨려 넷을 잇는 놀이' },
+  reversi: { name: '리버시', classic: '사이에 낀 돌을 뒤집는 오래된 판 놀이' },
+  mancala: { name: '만칼라', classic: '구멍마다 씨앗을 뿌려 옮기는 아주 오래된 놀이' },
 };
-/** 카드에 쓰는 짧은 출처: "지니어스 2·4 · 흑과 백" */
-export const originShort = id => { const o = ORIGINS[id]; return o ? `${o.show.replace('더 ', '')} ${o.seasons.replace('시즌', '')} · ${o.name}` : ''; };
+/** 카드에 쓰는 짧은 출처: "지니어스 2·4 · 흑과 백" / "고전 놀이 · 숫자 야구" */
+export const originShort = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? `고전 놀이 · ${o.name}` : `${o.show.replace('더 ', '')} ${o.seasons.replace('시즌', '')} · ${o.name}`; };
 /** 마우스를 올리면 보이는 출처: "더 지니어스 시즌2·4 〈흑과 백〉" */
-export const originTitle = id => { const o = ORIGINS[id]; return o ? `${o.show} ${o.seasons} 〈${o.name}〉` : ''; };
+export const originTitle = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? `방송 밖 고전 놀이 〈${o.name}〉` : `${o.show} ${o.seasons} 〈${o.name}〉`; };
 /** 규칙 창에 쓰는 긴 출처 */
-export const originLong = id => { const o = ORIGINS[id]; return o ? `출처: ${o.show} ${o.seasons} ${o.when} 〈${o.name}〉을 참고해 2인용으로 다시 만든 게임이에요.` : ''; };
+export const originLong = id => { const o = ORIGINS[id]; if (!o) return ''; return o.classic ? `출처: 방송 게임이 아니라 ${o.classic}예요. 둘이 하기 좋아서 넣었어요.` : `출처: ${o.show} ${o.seasons} ${o.when} 〈${o.name}〉을 참고해 2인용으로 다시 만든 게임이에요.`; };
